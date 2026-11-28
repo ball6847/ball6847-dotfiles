@@ -33,3 +33,14 @@ If the reader reads only the first and last line, do they know (a) what to do ne
 ## Kanban board sync
 
 If this session has a Kanban board attached, keep the linked card in the lane that matches the real work state every turn — move it along the board's lanes as work starts, progresses, and finishes (lane names vary per board). Never let the lane lag behind the work.
+
+## Secret hygiene
+
+Never read a file that can hold a credential. The transcript may be audited; reading is the leak.
+
+- Never `cat`/`read` `.env`, `*.pem`, `*.key`, `credentials*`, `*.secret*`. Not even to check names.
+- Hunt credentials with `grep -l` (paths only). `grep -r` prints the password with the line.
+- Need a value: take it from the environment, or ask. Never dig it up in a file.
+- Inspect by key only: `cut -d= -f1`, `grep -c`.
+- Leaked value: report path and kind, recommend rotation. Never reprint it.
+- Keep `.env` untracked.
