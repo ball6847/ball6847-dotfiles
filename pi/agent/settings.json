@@ -15,6 +15,7 @@
     "npm:pi-browser-harness",
     "npm:@johnnywu/pi-webfetch",
     "npm:pi-cache-optimizer",
+    "npm:pi-meta-oauth",
     "npm:pi-loop-mode",
     "https://github.com/monotykamary/pi-double-esc@main",
     "npm:pi-prefix-cache-compaction",
