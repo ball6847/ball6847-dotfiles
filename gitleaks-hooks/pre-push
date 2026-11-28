@@ -16,7 +16,7 @@ fi
 
 # Run gitleaks on full history
 echo "Running gitleaks on full history..."
-if ! gitleaks git --no-banner --config "$config_path" --redact; then
+if ! gitleaks detect --no-banner --config "$config_path" --redact; then
   echo ""
   echo "Gitleaks found potential secrets in history. Push aborted."
   echo "Review findings above."

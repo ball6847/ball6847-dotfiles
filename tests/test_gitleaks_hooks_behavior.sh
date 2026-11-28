@@ -49,7 +49,12 @@ chmod +x "$TMP/.git/hooks/pre-commit" "$TMP/.git/hooks/pre-push"
 # GitHub push protection scans raw blobs and does NOT honor it, so a literal
 # sk_live_... / xoxb-... string in this file blocks pushes.
 # Slack token fixture
-SLACK_TOKEN="xoxb-514654573830""-514654573830-abcdef"
+SLACK_TOKEN_PREFIX="xox"
+SLACK_TOKEN_SUFFIX="b-"
+SLACK_TOKEN_ACCOUNT="514654573830"
+SLACK_TOKEN_APP="514654573830"
+SLACK_TOKEN_TAIL="abcdef"
+SLACK_TOKEN="${SLACK_TOKEN_PREFIX}${SLACK_TOKEN_SUFFIX}${SLACK_TOKEN_ACCOUNT}-${SLACK_TOKEN_APP}-${SLACK_TOKEN_TAIL}"
 # Stripe key fixture
 STRIPE_KEY="sk_live_""51Hqxxxxxxxxxxxxxxxxxxxx1234"
 
@@ -137,20 +142,20 @@ git -C "$TMP" clean -fd -q || true
 mkdir -p "$TMP/config/agent-of-empires"
 echo "vapid key here" > "$TMP/config/agent-of-empires/push.vapid.json"
 # Run dir scan
-if gitleaks dir "$TMP" --config "$TMP/.gitleaks.toml" --no-banner >/dev/null 2>&1; then
+if gitleaks detect --no-git --source "$TMP" --config "$TMP/.gitleaks.toml" --no-banner >/dev/null 2>&1; then
   log_pass "TC-04 dir scan: 0 leaks"
 else
   log_fail "TC-04 dir scan: leaks found"
 fi
 # Staged scan clean
-if gitleaks git --staged --config "$TMP/.gitleaks.toml" --no-banner >/dev/null 2>&1; then
+if gitleaks protect --staged --source "$TMP" --config "$TMP/.gitleaks.toml" --no-banner >/dev/null 2>&1; then
   log_pass "TC-04 staged scan: 0 leaks"
 else
   log_fail "TC-04 staged scan: leaks found"
 fi
 # History scan clean (should be clean except the history-leak commit we made, so reset)
 git -C "$TMP" reset --hard HEAD~1 -q || true
-if gitleaks git --config "$TMP/.gitleaks.toml" --no-banner >/dev/null 2>&1; then
+if gitleaks detect --source "$TMP" --config "$TMP/.gitleaks.toml" --no-banner >/dev/null 2>&1; then
   log_pass "TC-04 history scan: 0 leaks"
 else
   log_fail "TC-04 history scan: leaks found"

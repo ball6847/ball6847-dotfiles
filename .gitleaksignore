@@ -4,3 +4,13 @@
 #
 # Entries here must be reviewed and accepted. Do not bulk-add false positives
 # without verification. The repo baseline is currently clean.
+
+# Confirmed fake/test tokens in historical docs and test fixtures.
+# Reviewed 2026-11-28: AWS docs EXAMPLE keys, a synthetic Slack fixture, and a placeholder GitLab PAT.
+149c1ea4cc5695f0308ff25c40242c9495f48481:.context/reviews/2026-08-12/GITLEAKS_INTEGRATION_REVIEW.md:aws-access-token:57
+149c1ea4cc5695f0308ff25c40242c9495f48481:.context/reviews/2026-08-12/GITLEAKS_INTEGRATION_REVIEW.md:aws-access-token:94
+149c1ea4cc5695f0308ff25c40242c9495f48481:.context/reviews/2026-08-12/GITLEAKS_INTEGRATION_REVIEW.md:aws-access-token:164
+149c1ea4cc5695f0308ff25c40242c9495f48481:tests/test_gitleaks_hooks_behavior.sh:slack-access-token:52
+149c1ea4cc5695f0308ff25c40242c9495f48481:.context/plans/2026-08-12/GITLEAKS_INTEGRATION_FIXES_PLAN.md:aws-access-token:15
+149c1ea4cc5695f0308ff25c40242c9495f48481:.context/plans/2026-08-12/GITLEAKS_INTEGRATION_FIXES_PLAN.md:aws-access-token:198
+caea27233de5e9f0761c79f4c648b2ed05a06241:agents/skills/glab/references/troubleshooting.md:gitlab-pat:509

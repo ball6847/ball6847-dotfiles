@@ -16,7 +16,7 @@ fi
 
 # Run gitleaks on staged changes
 echo "Running gitleaks on staged changes..."
-if ! gitleaks git --staged --no-banner --config "$config_path" --redact; then
+if ! gitleaks protect --staged --no-banner --config "$config_path" --redact; then
   echo ""
   echo "Gitleaks found potential secrets. Commit aborted."
   echo "Review findings above. To allow a specific finding, add it to .gitleaksignore or use gitleaks:allow inline comment."
