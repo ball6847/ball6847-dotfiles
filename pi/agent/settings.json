@@ -56,7 +56,10 @@
     "meta/muse-ember-1.0",
     "meta/muse-spark-1.3",
     "meta/muse-spark-1.3-contributor",
-    "meta/muse-wonder-1.0"
+    "meta/muse-wonder-1.0",
+    "meta/muse-wonder-full-1.0",
+    "meta/muse-wonder-full-1.0-contributor",
+    "meta/muse-wonder-1.0-contributor"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
