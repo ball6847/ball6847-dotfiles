@@ -386,6 +386,36 @@ pw() {
   fi
 }
 
+# Start diffx bound to all interfaces and print clickable local + tailnet URLs
+dfx() {
+  local port hostname fqdn esc=$'\033'
+
+  if [[ -n $DIFFX_PORT ]]; then
+    port=$DIFFX_PORT
+  elif command -v node >/dev/null 2>&1; then
+    port=$(node -e 'const s=require("node:net").createServer(); s.listen(0,"0.0.0.0",()=>{const p=s.address().port; s.close(()=>process.stdout.write(String(p)));});') || return 1
+  else
+    port=$(( 30000 + RANDOM % 30000 ))
+  fi
+
+  if hostname=$(ts_hostname 2>/dev/null) && fqdn=$(ts_fqdn 2>/dev/null); then
+    :
+  else
+    hostname=''
+    fqdn=''
+  fi
+
+  printf 'diffx URLs:\n'
+  printf '  local:    %s]8;;http://localhost:%s%s\\http://localhost:%s%s]8;;%s\\\n' "$esc" "$port" "$esc" "$port" "$esc" "$esc"
+  if [[ -n $hostname ]]; then
+    printf '  tailnet:  %s]8;;http://%s:%s%s\\http://%s:%s%s]8;;%s\\\n' "$esc" "$hostname" "$port" "$esc" "$hostname" "$port" "$esc" "$esc"
+    printf '  FQDN:     %s]8;;http://%s:%s%s\\http://%s:%s%s]8;;%s\\\n' "$esc" "$fqdn" "$port" "$esc" "$fqdn" "$port" "$esc" "$esc"
+  fi
+  printf 'Starting diffx on port %s (Ctrl+C to stop)\n' "$port"
+
+  diffx --port "$port" --host 0.0.0.0 --no-open "$@"
+}
+
 # asdf bin linker as some IDE lsp doesn't work with asdf shims
 
 asdf_link_bin() {
