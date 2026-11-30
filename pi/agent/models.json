@@ -1,5 +1,15 @@
 {
   "providers": {
+    "meta": {
+      "modelOverrides": {
+        "muse-ember-1.0": {
+          "input": [
+            "text",
+            "image"
+          ]
+        }
+      }
+    },
     "agnes": {
       "name": "Agnes AI",
       "api": "openai-completions",
