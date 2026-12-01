@@ -857,6 +857,15 @@
           "id": "gemma-4-26b-a4b",
           "reasoning": true,
           "contextWindow": 131072
+        },
+        {
+          "id": "inkling-2-mini",
+          "input": [
+            "text",
+            "image"
+          ],
+          "reasoning": true,
+          "contextWindow": 131072
         }
       ]
     },
