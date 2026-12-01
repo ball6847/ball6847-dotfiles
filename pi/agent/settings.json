@@ -1,7 +1,7 @@
 {
   "lastChangelogVersion": "1.7.0",
-  "defaultProvider": "zenmux",
-  "defaultModel": "tencent/hy4-flash",
+  "defaultProvider": "qoder",
+  "defaultModel": "Step-5",
   "defaultThinkingLevel": "high",
   "thinkingBudgets": {
     "minimal": 1024,
