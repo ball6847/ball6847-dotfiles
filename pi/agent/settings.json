@@ -26,7 +26,9 @@
         "!**/skills/no-comments",
         "!skills/no-comments/**"
       ]
-    }
+    },
+    "npm:@marshal/pi-stepfun-provider",
+    "npm:pi-goal-x"
   ],
   "quietStartup": true,
   "shellCommandPrefix": "[ -f \"$HOME/.lzshrc\" ] && source \"$HOME/.lzshrc\"",
@@ -62,7 +64,9 @@
     "meta/muse-wonder-1.0-contributor",
     "lemonade/inkling-2-mini",
     "qoder/Step-5",
-    "qoder/GLM-5.4"
+    "qoder/GLM-5.4",
+    "stepfun/step-5",
+    "stepfun/step-3.7-flash"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
