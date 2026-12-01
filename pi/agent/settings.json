@@ -60,7 +60,9 @@
     "meta/muse-wonder-full-1.0",
     "meta/muse-wonder-full-1.0-contributor",
     "meta/muse-wonder-1.0-contributor",
-    "lemonade/inkling-2-mini"
+    "lemonade/inkling-2-mini",
+    "qoder/Step-5",
+    "qoder/GLM-5.4"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
