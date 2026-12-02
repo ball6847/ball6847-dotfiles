@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: open-ralph-wiggum
 description: >
   Use this skill whenever a user wants to run, install, configure, or understand open-ralph-wiggum (ralph).

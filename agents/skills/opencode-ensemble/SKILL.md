@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: opencode-ensemble
 description: "Use when coordinating multiple coding agents, delegating independent software work, managing OpenCode Ensemble teams, choosing teammate roles or models, reviewing teammate output, or deciding whether parallel execution is appropriate."
 license: MIT

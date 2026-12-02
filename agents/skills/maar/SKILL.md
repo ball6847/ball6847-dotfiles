@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: maar
 description: |
   Mermaid ASCII Auto-Renderer — render Mermaid .mmd diagram files into ASCII art

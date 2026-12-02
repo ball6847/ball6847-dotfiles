@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: kanban-orchestrator
 description: Orchestrate one Kanban card end to end. Owns board movement and goal verification, delegates 100% of exploration, planning, implementation, review and testing to subagents, and enforces each lane's protocol. Use when a Kanban card is attached to the session, or when the user asks to orchestrate a card, drive a card through the lanes, or run a card as orchestrator.
 user-invocable: true
