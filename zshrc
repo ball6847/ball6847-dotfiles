@@ -144,6 +144,9 @@ export TMUX_AGENT_LABEL_MODEL="zenmux/deepseek/deepseek-v4.1-flash"
 export TMUX_AGENT_LABEL_EXTENSION="~/.pi/agent/git/github.com/ball6847/pi-zenmux"
 # export GIT_COMMIT_AI_MODEL="ollama-cloud/devstral-small-2:24b"
 
+# prevent plugin to add unknown true
+export META_TOOL_ALIASES='create_goal=run_workflow,update_goal=run_workflow,set_goal_tasks=run_workflow,update_goal_task=run_workflow,goal_questionnaire=run_workflow,propose_goal_draft=run_workflow,submit_goal_oracle_advice=run_workflow'
+
 # Set up PATH for Termux if we're in a Termux session
 if is_termux; then
   export PATH="/data/data/com.termux/files/bin:/data/data/com.termux/files/usr/bin:/data/data/com.termux/files/home/.cargo/bin:$PATH"
