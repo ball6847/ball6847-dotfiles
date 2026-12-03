@@ -325,6 +325,33 @@
       "skillFolderHash": "d118ee2d76cd1a84783402c03e163b3a7808f8cf",
       "installedAt": "2026-11-26T12:34:14.653Z",
       "updatedAt": "2026-11-26T12:34:14.653Z"
+    },
+    "apply-technique": {
+      "source": "radovanx/refactoring-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/radovanx/refactoring-skills.git",
+      "skillPath": "skills/apply-technique/SKILL.md",
+      "skillFolderHash": "e9639a9a6d1a01c7261bd76928ec32f3240823ce",
+      "installedAt": "2026-12-03T12:58:57.210Z",
+      "updatedAt": "2026-12-03T12:58:57.210Z"
+    },
+    "pattern-justify": {
+      "source": "radovanx/refactoring-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/radovanx/refactoring-skills.git",
+      "skillPath": "skills/pattern-justify/SKILL.md",
+      "skillFolderHash": "f59e8392a47aee2da7704fedf2593e14982b3ad6",
+      "installedAt": "2026-12-03T12:58:57.212Z",
+      "updatedAt": "2026-12-03T12:58:57.212Z"
+    },
+    "smell-check": {
+      "source": "radovanx/refactoring-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/radovanx/refactoring-skills.git",
+      "skillPath": "skills/smell-check/SKILL.md",
+      "skillFolderHash": "877cd625aba5b83a6ef0f958d66b985f4c5ff80a",
+      "installedAt": "2026-12-03T12:58:57.213Z",
+      "updatedAt": "2026-12-03T12:58:57.213Z"
     }
   },
   "dismissed": {
