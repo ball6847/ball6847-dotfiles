@@ -1,0 +1,23 @@
+{
+  "skill_name": "ai-slop-detect",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review the uncommitted changes in my repo before I merge — I had an agent write them. Focus on anything that could hurt in production, not style.",
+      "expected_output": "A severity-ranked report with P1 findings first, each with path:line, why it fails, and the smallest fix; style items separated; explicit 'could not check' section.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Someone sent me a 1,200-line AI-generated PR. It compiles and tests pass but I can't tell if it's slop. Give me a fast way to triage it.",
+      "expected_output": "A short P1 gate checklist plus repo-wide checks (duplicate helpers, test changes, out-of-scope files), and a verdict frame that does not claim authorship from style alone.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "My teammate says AI code has 1.7x more issues. Where does that number come from and should I trust it?",
+      "expected_output": "Source named with sample size and caveat, tagged as vendor report, and not generalized to the user's own repo.",
+      "files": []
+    }
+  ]
+}
