@@ -352,6 +352,15 @@
       "skillFolderHash": "877cd625aba5b83a6ef0f958d66b985f4c5ff80a",
       "installedAt": "2026-12-03T12:58:57.213Z",
       "updatedAt": "2026-12-03T12:58:57.213Z"
+    },
+    "unslop": {
+      "source": "cursor/plugins",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/cursor/plugins.git",
+      "skillPath": "harness/pstack/claude-code/skills/unslop/SKILL.md",
+      "skillFolderHash": "3319d5baa095167501a128703a008446dd099d0c",
+      "installedAt": "2026-12-03T13:37:09.058Z",
+      "updatedAt": "2026-12-03T13:37:09.058Z"
     }
   },
   "dismissed": {
