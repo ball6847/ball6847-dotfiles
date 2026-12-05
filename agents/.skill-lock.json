@@ -361,6 +361,15 @@
       "skillFolderHash": "3319d5baa095167501a128703a008446dd099d0c",
       "installedAt": "2026-12-03T13:37:09.058Z",
       "updatedAt": "2026-12-03T13:37:09.058Z"
+    },
+    "excalidraw-diagram-generator": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "skillPath": "skills/excalidraw-diagram-generator/SKILL.md",
+      "skillFolderHash": "dd3f9353c4106a8929217b399865db3952f8c13f",
+      "installedAt": "2026-12-05T17:01:44.681Z",
+      "updatedAt": "2026-12-05T17:01:44.681Z"
     }
   },
   "dismissed": {
