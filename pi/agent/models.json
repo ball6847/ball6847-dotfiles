@@ -990,7 +990,16 @@
             "image"
           ],
           "contextWindow": 131072,
-          "reasoning": true
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "off",
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": null
+          }
         }
       ]
     }
