@@ -976,6 +976,23 @@
           }
         }
       ]
+    },
+    "strata": {
+      "name": "strata",
+      "api": "openai-completions",
+      "apiKey": "$LLAMA_API_KEY",
+      "baseUrl": "http://desktop-768jptn:8080/v1",
+      "models": [
+        {
+          "id": "qwen4-35b-a3b-compact",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 131072,
+          "reasoning": true
+        }
+      ]
     }
   }
 }

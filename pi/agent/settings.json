@@ -1,7 +1,7 @@
 {
   "lastChangelogVersion": "1.8.0",
-  "defaultProvider": "zenmux",
-  "defaultModel": "tencent/hy4-flash",
+  "defaultProvider": "qoder",
+  "defaultModel": "MiniMax-M4",
   "defaultThinkingLevel": "high",
   "thinkingBudgets": {
     "minimal": 1024,
@@ -18,13 +18,18 @@
     "npm:pi-provider-qoder",
     {
       "source": "git:github.com/ball6847/pi-pstack@main",
-      "skills": ["!**/skills/no-comments", "!skills/no-comments/**"]
+      "skills": [
+        "!**/skills/no-comments",
+        "!skills/no-comments/**"
+      ]
     },
     "npm:@marshal/pi-stepfun-provider"
   ],
   "quietStartup": true,
   "shellCommandPrefix": "[ -f \"$HOME/.lzshrc\" ] && source \"$HOME/.lzshrc\"",
-  "skills": ["!**/.agents/skills/**"],
+  "skills": [
+    "!**/.agents/skills/**"
+  ],
   "clearOnStart": true,
   "hideThinkingBlock": false,
   "enabledModels": [
@@ -47,7 +52,8 @@
     "stepfun/step-3.7-flash",
     "stepfun/step-5",
     "qoder/Step-5",
-    "qoder/MiniMax-M4"
+    "qoder/MiniMax-M4",
+    "strata/qwen4-35b-a3b-compact"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
