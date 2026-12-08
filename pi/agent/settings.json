@@ -18,18 +18,13 @@
     "npm:pi-provider-qoder",
     {
       "source": "git:github.com/ball6847/pi-pstack@main",
-      "skills": [
-        "!**/skills/no-comments",
-        "!skills/no-comments/**"
-      ]
+      "skills": ["!**/skills/no-comments", "!skills/no-comments/**"]
     },
     "npm:@marshal/pi-stepfun-provider"
   ],
   "quietStartup": true,
   "shellCommandPrefix": "[ -f \"$HOME/.lzshrc\" ] && source \"$HOME/.lzshrc\"",
-  "skills": [
-    "!**/.agents/skills/**"
-  ],
+  "skills": ["!**/.agents/skills/**"],
   "clearOnStart": true,
   "hideThinkingBlock": false,
   "enabledModels": [
@@ -42,8 +37,17 @@
     "qoder/Qwen3.8-Flash",
     "qoder/MiniMax-M3.1-Flash",
     "qoder/Qwen4-Max",
-    "qoder/Sonus",
-    "meta/*"
+    "meta/muse-ember-1.0",
+    "meta/muse-wonder-full-1.0-contributor",
+    "meta/muse-wonder-full-1.0",
+    "meta/muse-wonder-1.0-contributor",
+    "meta/muse-wonder-1.0",
+    "meta/muse-spark-1.3-contributor",
+    "meta/muse-spark-1.3",
+    "stepfun/step-3.7-flash",
+    "stepfun/step-5",
+    "qoder/Step-5",
+    "qoder/MiniMax-M4"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
