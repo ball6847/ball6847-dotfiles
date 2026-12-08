@@ -1,7 +1,6 @@
 ---
 name: martin-fowler-mode
 description: Session-start refactoring discipline from Martin Fowler. Use at the start of a coding session, before adding a feature, or during implementation to prepare the code, protect it with tests, and refactor in small steps without changing behavior.
-example-prompt: Load martin-fowler-mode and start this session: I am adding a new feature to existing code
 ---
 
 # Martin Fowler Mode
