@@ -1,0 +1,16 @@
+#!/bin/sh
+# Bound to <Super>v on GNOME/Wayland.
+#
+# The XKB swap ctrl:swap_lalt_lctl_lwin turns Left Ctrl into Super, so a dictation
+# app that injects ctrl+v arrives as <Super>v instead of pasting. Right Ctrl is not
+# touched by that swap, so re-send the chord as RIGHTCTRL+V through /dev/uinput,
+# which reaches native Wayland clients (xdotool does not).
+#
+# See kb/linux-wayland-dictation-keyd.md
+DIR=$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)
+LOG=/tmp/paste-shim.log
+echo "$(date +%H:%M:%S) FIRED" >> "$LOG"
+out=$(timeout 5 python3 "$DIR/paste-shim.py" right 2>&1)
+rc=$?
+echo "$(date +%H:%M:%S) rc=$rc out='$out'" >> "$LOG"
+exit $rc
