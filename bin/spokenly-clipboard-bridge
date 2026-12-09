@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+runtime="${XDG_RUNTIME_DIR:-/tmp}/spokenly-clipboard-bridge"
+umask 077
+mkdir -p "$runtime"
+: > "$runtime/last"
+: > "$runtime/ready"
+
+while :; do
+    tmp=$(mktemp "$runtime/current.XXXXXX")
+    if wl-paste --no-newline > "$tmp" 2>/dev/null; then
+        (
+            flock 9
+            if ! cmp -s "$tmp" "$runtime/last"; then
+                cp "$tmp" "$runtime/last.next"
+                mv "$runtime/last.next" "$runtime/last"
+                wl-copy < "$tmp"
+                cp "$tmp" "$runtime/ready.next"
+                mv "$runtime/ready.next" "$runtime/ready"
+            fi
+        ) 9>"$runtime/lock"
+    fi
+    rm -f "$tmp"
+    sleep 0.5
+done

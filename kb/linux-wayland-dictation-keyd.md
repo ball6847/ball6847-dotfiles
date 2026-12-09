@@ -113,6 +113,11 @@ Test either without touching the keyboard:
 printf 'PASTE-ME' | wl-copy; ~/.local/bin/paste-shim; tail -2 /tmp/paste-shim.log
 ```
 
+The uinput device must expose a full keyboard capability map so udev tags it
+`ID_INPUT_KEYBOARD=1`; creating a device with only `RIGHTCTRL` and `V` makes
+`paste-shim.py` return success while Mutter ignores the keystrokes. The
+`uinput_setup` ABI is `struct input_id` followed by the name, not the reverse.
+
 ### 3. Audio input
 
 Cheap signal check (no app involved):
@@ -143,6 +148,7 @@ print('rms',round(math.sqrt(sum(x*x for x in v)/len(v))),'peak',max(abs(x) for x
 | Trusting "app opened /dev/input/eventN" | Devices get renumbered under your feet; an app can sit on a dead node for hours | Re-check with `fuser /dev/input/eventN` and compare with `/proc/bus/input/devices` |
 | `xdotool` for paste on Wayland | Reaches **XWayland** only. `xdotool getactivewindow` returns empty and `search --class chrome` finds nothing when apps are Wayland-native | Inject through `/dev/input`/uinput |
 | `pkill -f 'spokenly'` / `pkill -f 'keycap.py'` from a script | The pattern appears in your own shell's cmdline → you kill your own session (exit 143) | Resolve PIDs first, kill by explicit PID, or anchor with `^/full/path` and keep that string out of the same command line |
+| `paste-shim` logs `rc=0` but Chrome does not paste | Virtual keyboard lacks the `ID_INPUT_KEYBOARD` udev tag, or `uinput_setup` packs the name before `input_id` | Set the full key bitmap, pack `input_id` then name, and wait ~300 ms after `UI_DEV_CREATE` |
 | Reading a credential file to "check the key" | The transcript/logs get the secret | Take it from the app's UI, or let a script read it at runtime and never echo it |
 
 ---
@@ -155,11 +161,24 @@ print('rms',round(math.sqrt(sum(x*x for x in v)/len(v))),'peak',max(abs(x) for x
 - Settings: `~/.local/share/app.spokenly.linux/settings.json`
 - `textTypingMode`: `SmartPaste` (clipboard + synthetic Ctrl+V) | `ClipboardPaste` | `SimulateKeystrokes`
   - `SimulateKeystrokes` types per character but **drops the first character** here → keep `SmartPaste` + the shim.
+  - For clipboard-only dictation, set the active mode's `modeWindows` to `copyToClipboard` in `settings.json` (`modes.v2.envelope.items[].value.modeWindows`) and keep `autoCopyToClipboard=true`; restart Spokenly after editing.
+- Spokenly's Wayland clipboard can be read by `wl-paste` but not by Chrome. Run `spokenly-clipboard-bridge.service` (files: `bin/spokenly-clipboard-bridge` and `systemd/user/spokenly-clipboard-bridge.service`) to re-own text through `wl-copy`; then Chrome's `Ctrl+V` works. The bridge polls with plain `wl-paste` because Spokenly offers `text/plain;charset=utf-8`, not exact `text/plain`. It writes a `ready` file only after `wl-copy` takes ownership; `paste-shim.py` waits 0.8 s for the new selection and until `ready` matches the clipboard before sending `RightCtrl+V`.
 - Needs: read `/dev/input/event*` **and** write `/dev/uinput`; its own udev rule uses
   `TAG+="uaccess"`, which grants the session user access via **ACL** — check with
   `getfacl /dev/uinput` (`user:ball6847:rw-`). That ACL is why no group work is needed.
 - Hotkey failure line to grep: `global evdev grab failed (… ResourceBusy …) Falling back to X11 listen, which only sees keystrokes while a Spokenly window is focused under Wayland.`
 - Creates `Spokenly Virtual Keyboard` devices (id `0000:0000`) — visible in `keyd monitor`.
+
+Install the clipboard bridge and enable it for future logins:
+
+```sh
+ln -sfn "$HOME/.dotfiles/bin/spokenly-clipboard-bridge" "$HOME/.local/bin/spokenly-clipboard-bridge"
+mkdir -p "$HOME/.config/systemd/user"
+ln -sfn "$HOME/.dotfiles/systemd/user/spokenly-clipboard-bridge.service" \
+  "$HOME/.config/systemd/user/spokenly-clipboard-bridge.service"
+systemctl --user daemon-reload
+systemctl --user enable --now spokenly-clipboard-bridge.service
+```
 
 ### HyperWhisper (1.15.0, .deb)
 

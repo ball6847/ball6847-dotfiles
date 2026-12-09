@@ -1,0 +1,11 @@
+[Unit]
+Description=Bridge Spokenly text clipboard for Chrome
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/spokenly-clipboard-bridge
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

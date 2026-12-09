@@ -1,22 +1,14 @@
 #!/usr/bin/env python3
-"""Inject a keystroke combo through /dev/uinput so it reaches Wayland clients too.
-
-xdotool only talks to XWayland; this machine's apps (Chrome etc.) are native Wayland,
-so paste has to go in at the kernel input layer. We send RIGHT Ctrl (keycode 97)
-because the active XKB swap (ctrl:swap_lalt_lctl_lwin) only remaps LCTL/LALT/LWIN,
-so RIGHT Ctrl still means Control.
-"""
-import ctypes, fcntl, os, struct, sys, time
+import fcntl, os, struct, subprocess, sys, time
 
 EV_SYN, EV_KEY = 0x00, 0x01
 UI_DEV_CREATE, UI_DEV_DESTROY = 0x5501, 0x5502
 UI_DEV_SETUP = 0x405C5503  # _IOW('U', 3, struct uinput_setup) — modern kernels
 UI_SET_EVBIT, UI_SET_KEYBIT = 0x40045564, 0x40045565
 KEY_RIGHTCTRL, KEY_LEFTCTRL, KEY_V = 97, 29, 47
-
 NAME_SIZE = 80
-LEGACY_FMT = f"={NAME_SIZE}sHhhhI" + "i" * 256  # uinput_user_dev: 80+8+4+4*64*4 = 1116
-SETUP_FMT = f"={NAME_SIZE}sHhhhI"               # uinput_setup: 80+8+4 = 92
+LEGACY_FMT = "=Hhhh80s" + "i" * 256
+SETUP_FMT = "=Hhhh80sI"
 
 
 def ev(fd, etype, code, value):
@@ -29,10 +21,10 @@ def syn(fd):
 
 def make_device(fd, name):
     try:
-        payload = struct.pack(SETUP_FMT, name.encode()[:NAME_SIZE - 1], 0x16, 0, 0, 0, 0)
+        payload = struct.pack(SETUP_FMT, 0, 0, 0, 0, name.encode()[:NAME_SIZE - 1], 0)
         fcntl.ioctl(fd, UI_DEV_SETUP, payload)
     except OSError:
-        payload = struct.pack(LEGACY_FMT, name.encode()[:NAME_SIZE - 1], 0x16, 0, 0, 0, 0,
+        payload = struct.pack(LEGACY_FMT, 0, 0, 0, 0, name.encode()[:NAME_SIZE - 1],
                               *(0 for _ in range(256)))
         os.write(fd, payload)
     fcntl.ioctl(fd, UI_DEV_CREATE)
@@ -46,14 +38,43 @@ def tap(fd, code):
     syn(fd)
 
 
+def enable_keyboard_capabilities(fd, codes):
+    for c in set(range(1, 256)) | set(codes):
+        fcntl.ioctl(fd, UI_SET_KEYBIT, c)
+
+
+def wait_for_clipboard_bridge(timeout=3.0):
+    runtime = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "spokenly-clipboard-bridge")
+    ready_path = os.path.join(runtime, "ready")
+    if not os.path.isdir(runtime):
+        return
+    time.sleep(0.8)
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with open(ready_path, "rb") as f:
+                bridged = f.read()
+            current = subprocess.check_output(
+                ["wl-paste", "--no-newline"],
+                stderr=subprocess.DEVNULL,
+                timeout=1,
+            )
+            if current == bridged:
+                return
+        except (OSError, subprocess.SubprocessError):
+            pass
+        time.sleep(0.05)
+
+
 def chord(codes):
+    if KEY_V in codes:
+        wait_for_clipboard_bridge()
     fd = os.open("/dev/uinput", os.O_WRONLY)
     try:
         fcntl.ioctl(fd, UI_SET_EVBIT, EV_KEY)
-        for c in set(codes):
-            fcntl.ioctl(fd, UI_SET_KEYBIT, c)
+        enable_keyboard_capabilities(fd, codes)
         make_device(fd, "paste-shim-keyboard")
-        time.sleep(0.12)
+        time.sleep(0.3)
         for c in codes:
             ev(fd, EV_KEY, c, 1)
             syn(fd)
@@ -65,7 +86,7 @@ def chord(codes):
         time.sleep(0.05)
     finally:
         fcntl.ioctl(fd, UI_DEV_DESTROY)
-    return fd
+    os.close(fd)
 
 
 if __name__ == "__main__":
