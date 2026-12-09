@@ -9,7 +9,7 @@ mkdir -p "$runtime"
 
 while :; do
     tmp=$(mktemp "$runtime/current.XXXXXX")
-    if wl-paste --no-newline > "$tmp" 2>/dev/null; then
+    if timeout 1 xclip -selection clipboard -o > "$tmp" 2>/dev/null; then
         (
             flock 9
             if ! cmp -s "$tmp" "$runtime/last"; then
