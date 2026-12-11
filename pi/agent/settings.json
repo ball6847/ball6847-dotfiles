@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.9.1",
   "defaultProvider": "qoder",
   "defaultModel": "MiniMax-M4",
   "defaultThinkingLevel": "high",
@@ -53,7 +53,8 @@
     "stepfun/step-5",
     "qoder/Step-5",
     "qoder/MiniMax-M4",
-    "strata/qwen4-35b-a3b-compact"
+    "strata/qwen4-35b-a3b-compact",
+    "meta/muse-ember-1.1"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
@@ -64,5 +65,6 @@
     "{\"source\":\"npm:pi-prefix-cache-compaction\",\"scope\":\"user\"}": "0.6.1",
     "{\"source\":\"npm:@aliou/pi-synthetic\",\"scope\":\"user\"}": "0.31.0",
     "{\"source\":\"npm:pi-cache-optimizer\",\"scope\":\"user\"}": "2.10.12"
-  }
+  },
+  "radiusIntroShown": true
 }
