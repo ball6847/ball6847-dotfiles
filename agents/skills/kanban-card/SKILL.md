@@ -26,8 +26,12 @@ Spec: <doc/board/scene pointer> · Files: <paths> · Out of scope: <...>
 4. All project gates pass — Proof: gate command outputs
 
 ## Done = proof posted
-Comment on this card with one proof item per AC (output, screenshot
-path, log excerpt, PR link). No proof = not done, whatever the lane says.
+If this card delivers as a PR/MR: put one proof item per AC in the PR/MR
+description (output, screenshot, log excerpt) and comment the PR/MR link
+on this card. Otherwise comment the proofs on this card directly.
+All proofs must be secret-redacted. A proof exposing a secret fails the
+card: remove it, rotate the secret, repost redacted.
+No proof = not done, whatever the lane says.
 ```
 
 ## Rules
@@ -46,6 +50,12 @@ path, log excerpt, PR link). No proof = not done, whatever the lane says.
    present) instead of repeating them as a separate section.
 7. Cap each section at 5 bullets/lines where possible. Longer means the card
    is probably two cards.
+8. Security: every proof must be secret-redacted before posting — tokens,
+   passwords, private keys, auth headers, env values, credential-bearing
+   URLs, and secrets visible in screenshots. Show shape, not value
+   (`<redacted>`, first 4 chars max if identity matters). A proof that
+   exposes a secret is never acceptable: delete the proof, rotate the
+   secret, repost redacted, and the AC counts as unproven until then.
 
 ## Procedure
 
@@ -57,8 +67,15 @@ path, log excerpt, PR link). No proof = not done, whatever the lane says.
 
 ## Verifying a card is done (for implementers)
 
-- Post one comment containing the proof for every AC, in AC order.
+- Proof goes where the work is reviewed: if the card delivers as a PR/MR,
+  the proofs (in AC order) go in the PR/MR description and the card gets
+  one comment linking that PR/MR. If there is no PR/MR, the proofs go in
+  a comment on the card itself.
 - Command proofs must be re-runnable by a second agent verbatim.
+- Before posting any proof, scan it for secrets and redact: mask values in
+  command output and logs, crop or blur screenshot regions showing
+  credentials, never include `.env` contents or full tokens. When in
+  doubt, redact more — shape and exit codes prove the point.
 - Screenshots and logs live where the repo keeps evidence; the comment
   gives the path, never just "verified".
 - If any AC has no matching proof, the card is not done — move it back,
