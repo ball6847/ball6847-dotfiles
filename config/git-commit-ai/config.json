@@ -1,5 +1,5 @@
 {
-  "model": "stepfun/step-3.7-flash",
+  "model": "agnes/agnes-3.0-flash",
   "providers": {
     "synthetic": {
       "npm": "@ai-sdk/openai-compatible",
@@ -35,6 +35,17 @@
         },
         "step-5-preview": {
           "name": "StepFun Step 5 Preview",
+          "reasoning": true
+        }
+      }
+    },
+    "agnes": {
+      "npm": "@ai-sdk/openai-compatible",
+      "api": "https://apihub.agnes-ai.com/v1",
+      "env": ["AGNES_API_KEY"],
+      "models": {
+        "agnes-3.0-flash": {
+          "name": "Agnes 3.0 Flash",
           "reasoning": true
         }
       }
