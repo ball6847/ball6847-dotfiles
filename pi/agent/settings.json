@@ -49,7 +49,8 @@
     "stepfun/step-5",
     "qoder/MiniMax-M4",
     "strata/qwen4-35b-a3b-compact",
-    "meta/muse-ember-1.1"
+    "meta/muse-ember-1.1",
+    "qoder/DeepSeek-Flash"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",

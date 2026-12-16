@@ -370,6 +370,15 @@
       "skillFolderHash": "dd3f9353c4106a8929217b399865db3952f8c13f",
       "installedAt": "2026-12-05T17:01:44.681Z",
       "updatedAt": "2026-12-05T17:01:44.681Z"
+    },
+    "coupling-analysis": {
+      "source": "tech-leads-club/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tech-leads-club/agent-skills.git",
+      "skillPath": "packages/skills-catalog/skills/(architecture)/coupling-analysis/SKILL.md",
+      "skillFolderHash": "2c7be5c52199af0fe5771e47a6c135e185fcce9c",
+      "installedAt": "2026-12-16T08:49:20.478Z",
+      "updatedAt": "2026-12-16T08:49:20.478Z"
     }
   },
   "dismissed": {
