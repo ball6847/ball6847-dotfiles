@@ -1,5 +1,5 @@
 {
-  "model": "zenmux/deepseek/deepseek-v4.1-flash",
+  "model": "stepfun/step-3.7-flash",
   "providers": {
     "synthetic": {
       "npm": "@ai-sdk/openai-compatible",
@@ -12,37 +12,30 @@
         }
       }
     },
-    "streamlake": {
+    "stepfun": {
       "npm": "@ai-sdk/openai-compatible",
-      "api": "https://vanchin.streamlake.ai/api/gateway/coding/v1",
-      "env": ["VC_API_KEY"],
+      "api": "https://api.stepfun.ai/step_plan/v1",
+      "env": ["STEPFUN_API_KEY"],
       "models": {
-        "ep-rwhav0-1784285728467953790": {
-          "name": "KAT-Coder-Pro V2.5"
-        }
-      }
-    },
-    "mistral": {
-      "extend": true,
-      "models": {
-        "devstral-small-latest": {
-          "name": "devstral-small-latest"
-        }
-      }
-    },
-    "zenmux": {
-      "npm": "@ai-sdk/openai-compatible",
-      "api": "https://zenmux.ai/api/v1",
-      "env": ["ZENMUX_API_KEY"],
-      "models": {
-        "sapiens-ai/agnes-2.5-flash": {
-          "name": "Agnes 2.5 Flash"
+        "step-3.7-flash": {
+          "name": "StepFun Step 3.7 Flash",
+          "reasoning": true
         },
-        "inclusionai/ling-3.0-tiny": {
-          "name": "inclusionAI: Ling-3.0-tiny"
+        "step-3.5-flash-2603": {
+          "name": "StepFun Step 3.5 Flash 2603",
+          "reasoning": true
         },
-        "qwen/qwen3.7-flash": {
-          "name": "Qwen 3.7 Flash"
+        "step-3.5-flash": {
+          "name": "StepFun Step 3.5 Flash",
+          "reasoning": true
+        },
+        "step-5": {
+          "name": "StepFun Step 5",
+          "reasoning": true
+        },
+        "step-5-preview": {
+          "name": "StepFun Step 5 Preview",
+          "reasoning": true
         }
       }
     }
