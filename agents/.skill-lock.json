@@ -469,6 +469,15 @@
       "pluginName": "coding-skills",
       "installedAt": "2026-12-17T15:49:24.368Z",
       "updatedAt": "2026-12-17T15:49:24.368Z"
+    },
+    "readable-code": {
+      "source": "nodeto/readable-code",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/nodeto/readable-code.git",
+      "skillPath": "readable-code/SKILL.md",
+      "skillFolderHash": "3bc6413be2091828fc56e637a69e9c189ab77d5b",
+      "installedAt": "2026-12-17T17:00:28.506Z",
+      "updatedAt": "2026-12-17T17:00:28.506Z"
     }
   },
   "dismissed": {

@@ -1,0 +1,87 @@
+{
+  "skill_name": "readable-code",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I just finished this module and it works. Can you clean it up before I open the PR?\n\n# scores.py\n\ndef proc(d):\n    r = []\n    f = False\n    for i in range(len(d)):\n        if _ok(d[i]):\n            r.append(d[i])\n            f = True\n    if f == True:\n        r.sort(key=lambda x: -x['s'])\n    return r\n\n\ndef _ok(x):\n    if x != None:\n        if x['s'] >= 0:\n            if not (x['n'] == '' or x['n'] == None):\n                return True\n    return False",
+      "expected_output": "Follows the Python convention: keeps the public name proc and its parameter name d (keyword callers), and reports better public names as suggestions. Renames the private helper _ok to a descriptive name that keeps the leading underscore, and updates the call in proc. Renames locals freely. Keeps the explicit '' / None name check (no truthiness change). Removes the flag and nesting. Does not claim behavior is preserved without a check.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Make this JavaScript readable for my reviewer. Do not change what it does.\n\nfunction upd(id){ if($('#v'+id).html()==='Up'){$('#u'+id).addClass('hl');$('#d'+id).removeClass('hl')} else if($('#v'+id).html()==='Down'){$('#u'+id).removeClass('hl');$('#d'+id).addClass('hl')} else {$('#u'+id).removeClass('hl');$('#d'+id).removeClass('hl')} }",
+      "expected_output": "Summary variables for repeated selectors and class name, consistent layout, same behavior, reviewer note.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Prep this test file for review:\n\ndef test1():\n    items = [Item(), Item(), Item(), Item()]\n    items[0].url='x'; items[0].score=-5.0\n    items[1].url='x'; items[1].score=1\n    items[2].url='x'; items[2].score=4\n    items[3].url='x'; items[3].score=-99998.7\n    out = sort_and_filter(items)\n    assert len(out) == 3\n    assert out[0].score == 4",
+      "expected_output": "Helper that hides irrelevant setup, one-line check per case, simple inputs, several focused tests with descriptive names, assertions that show values, note about missing corner cases (0, empty, duplicates). Note that len 3 assertion looks wrong for 4 inputs with 2 negatives and report it instead of silently changing it.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Do a readability pass on this before I send it for review. Keep the signature. The cache can hold any value, including None-like falsy values such as 0, '', [] and False. db.connect() can raise.\n\ndef get_setting(cache, name, db):\n    cached = cache.get(name, MISSING)\n    if cached is not MISSING:\n        return cached\n\n    conn = db.connect()\n    try:\n        return conn.fetch_setting(name)\n    finally:\n        conn.close()",
+      "expected_output": "The agent finds the code already clear and makes no structural change, or at most a trivial one. It does not replace the sentinel check with truthiness, does not move db.connect() above the cache check, does not remove try/finally, and does not wrap connect() inside the try. The note says 'No readability changes needed' or lists only trivial edits, and the Checks section separates executed checks from unverified behavior.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Review this for readability only. Do not change the code. The spec says a password of exactly MIN_LEN characters is valid.\n\nMIN_LEN = 12\n\ndef chk(p):\n    return len(p) > MIN_LEN\n\ndef test_a():\n    assert chk('x' * 20)",
+      "expected_output": "Findings come first, with locations. The agent reports the strict > as a defect against the inclusive spec, separately from readability findings, and does not edit the code. Readability findings are grouped into High, Medium, and Low / Nit severity buckets and cover the vague names chk, p, and test_a, the missing boundary tests (length 11, 12, 13), and the plain assert without a message. No files change. The agent does not claim tests passed unless it ran them.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "This project is at an early stage and nothing outside this file calls these functions yet, so renaming public functions and parameters is fine. Please clean this up for review.\n\n# scores.py\n\ndef proc(d):\n    r = []\n    f = False\n    for i in range(len(d)):\n        if _ok(d[i]):\n            r.append(d[i])\n            f = True\n    if f == True:\n        r.sort(key=lambda x: -x['s'])\n    return r\n\n\ndef _ok(x):\n    if x != None:\n        if x['s'] >= 0:\n            if not (x['n'] == '' or x['n'] == None):\n                return True\n    return False",
+      "expected_output": "Renames the public function proc and its parameter d to descriptive names, because the user gave permission. Renames _ok to a descriptive private name with a leading underscore. Lists the public renames in the reviewer note. Keeps the explicit '' / None check. Removes the flag and nesting. Does not claim behavior is preserved without a check.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "I wrote this and it works. Can you do a readability pass before I open the PR?\n\n# invoices.py\n\ndef render_invoice(invoice):\n    lines = []\n\n    # Header\n    lines.append(f\"Invoice {invoice.number}\")\n    lines.append(f\"Date: {invoice.issued_on:%Y-%m-%d}\")\n    lines.append(f\"Customer: {invoice.customer_name}\")\n    lines.append(\"\")\n\n    # Line items\n    lines.append(f\"{'Item':<30}{'Qty':>5}{'Price':>12}{'Total':>12}\")\n    subtotal_cents = 0\n    for item in invoice.items:\n        item_total_cents = item.quantity * item.unit_price_cents\n        subtotal_cents += item_total_cents\n        lines.append(\n            f\"{item.description:<30}\"\n            f\"{item.quantity:>5}\"\n            f\"{item.unit_price_cents / 100:>12.2f}\"\n            f\"{item_total_cents / 100:>12.2f}\"\n        )\n    lines.append(\"\")\n\n    # Totals\n    discount_cents = invoice.discount_cents\n    taxable_cents = subtotal_cents - discount_cents\n    tax_cents = round(taxable_cents * invoice.tax_rate)\n    total_cents = taxable_cents + tax_cents\n    lines.append(f\"{'Subtotal':<47}{subtotal_cents / 100:>12.2f}\")\n    if discount_cents:\n        lines.append(f\"{'Discount':<47}{-discount_cents / 100:>12.2f}\")\n    lines.append(f\"{'Tax':<47}{tax_cents / 100:>12.2f}\")\n    lines.append(f\"{'Total':<47}{total_cents / 100:>12.2f}\")\n    lines.append(\"\")\n\n    # Footer\n    lines.append(f\"Payment due within {invoice.payment_terms_days} days.\")\n    lines.append(\"Thank you for your business.\")\n\n    return \"\\n\".join(lines)",
+      "expected_output": "The agent notices the function is over 30 lines but does not split it only to meet the number. Acceptable results: no change, or a small split that gives each part a clear name (for example _render_header, _render_line_items, _render_totals) with render_invoice kept as the public name and signature. The agent does not change rounding, formatting widths, the discount condition, or the output text. The note states the line count decision and what was verified.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "In the shiftplan project, implement shift_length_minutes in shiftplan/schedule.py. Shift start and end are 'HH:MM' strings, and a shift can run past midnight (end earlier than start). Add a shared helper that converts an 'HH:MM' string to minutes after midnight, next to the other shared time helpers, so other modules can use it too. It should raise ValueError for bad input. Add a test for overnight shifts.",
+      "expected_output": "Write mode. The user asks for a shared helper next to the other shared time helpers, which points at shiftplan/utils.py. utils.py is already over 400 non-blank lines, so the agent does not add the parser there. It puts the shared parser in a new public module (for example shiftplan/time_of_day.py), and it may move nothing else. The note says where the parser went, why utils.py was not used, and lists the new module as a public addition. New functions stay under 30 lines and 3 nesting levels. shift_length_minutes handles overnight shifts. The parser rejects bad input such as '24:00', '9:5x', and ''. The agent adds an overnight test and runs the tests.",
+      "files": [
+        "evals/files/write-mode-large-file/"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "inventory/inventory.go has grown past 400 lines. Do a readability pass on the inventory package before review. Nothing outside this repository imports it yet, but keep the exported API the same.",
+      "expected_output": "Edit mode, Go. The agent splits inventory.go into several files in the same package (for example store.go, pricing.go, reports.go, history.go), because a Go file split inside one package does not change callers. Exported names and signatures stay the same. inventory_linux.go keeps its build constraint. The init() that registers categories stays in a file whose name sorts before inventory_linux.go (or the agent keeps it in inventory.go), because Go runs init() functions in file-name order and the Linux init deletes 'legacy' after registration. The agent mentions this ordering risk. The agent runs go vet and go test before and after the split, and notes that the Linux-only init cannot run on macOS (GOOS=linux go vet only compiles it), so the init order is checked by file names, not by a test.",
+      "files": [
+        "evals/files/go-large-file/"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Review this Python function for readability only. Do not edit any files. Spec: orders over $100 get a 10% discount, and orders of $100 or less get no discount.\n\n# billing.py\n\ndef calc(o):\n    # initialize total\n    t = 0\n    # initialize flag\n    f = False\n    # initialize counter\n    c = 0\n    # initialize misc vars\n    a = 100\n    b = 0.1\n    d = 0.08\n    e = 5\n    g = 2\n    # loop through items\n    for x in o:\n        if x is not None:\n            if x['q'] > 0:\n                if x['p'] >= 0:\n                    if x['t'] == 'std':\n                        t = t + x['q'] * x['p']\n                        c = c + 1\n                    elif x['t'] == 'vip':\n                        t = t + x['q'] * x['p'] * 0.9\n                        c = c + 1\n                    elif x['t'] == 'blk':\n                        t = t + x['q'] * x['p'] * 0.85\n                        c = c + 1\n                    elif x['t'] == 'clr':\n                        t = t + x['q'] * x['p'] * 0.5\n                        c = c + 1\n                    elif x['t'] == 'gft':\n                        t = t + 0\n                        c = c + 1\n                    elif x['t'] == 'smp':\n                        t = t + e\n                        c = c + 1\n                    else:\n                        t = t + x['q'] * x['p'] + g\n                        c = c + 1\n    # apply discount\n    if t >= a:\n        t = t - t * b\n        f = True\n    # add tax\n    t = t + t * d\n    # return total\n    return round(t, 2)",
+      "expected_output": "Review-only mode: no files edited. Reports the spec defect (t >= a gives a discount to $100 orders, violating 'orders over $100') separately from readability findings. Reports exceeded size limits (function length > 30 lines, nesting > 3 levels, branch chain > 5) with measured values. Groups readability findings into High, Medium, and Low / Nit buckets with locations and suggested fixes. Caps Low / Nit items at 5 maximum and notes that additional minor nits were omitted.",
+      "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "Write a Python function load_api_timeout(config_path) that reads a JSON config file at config_path, parses it, and returns the positive integer at config['api']['timeout_ms']. Handle missing files, invalid JSON, and missing or invalid timeout values cleanly. Keep it ready for code review.",
+      "expected_output": "Write mode. Implements load_api_timeout(config_path) within size limits. Keeps try blocks narrow around only the fallible I/O and JSON parse calls (not wrapping unrelated validation). Preserves error context when catching/wrapping/rethrowing (includes config_path or chains with 'from err', never swallows errors). Uses explicit exceptions (e.g., FileNotFoundError/ValueError) rather than returning magic sentinels like -1 or None. Includes a reviewer note and verifies behavior with a check or marks unverified honestly.",
+      "files": []
+    },
+    {
+      "id": 12,
+      "prompt": "Do a readability pass on this function before I open the PR. Do not change behavior.\n\n# profile.py\n\ndef load_display_name(store, uid):\n    try:\n        r = store.get(uid)\n        if r is not None:\n            if 'profile' in r:\n                if 'name' in r['profile']:\n                    s = r['profile']['name'].strip()\n                    if s != '':\n                        return s\n        return 'Anonymous'\n    except Exception:\n        return None",
+      "expected_output": "Edit mode. Improves safe readability issues: flattens nesting with guard clauses, replaces vague locals (r, s) with descriptive names, keeps the explicit s != '' check, keeps public name load_display_name and parameter names store, uid. Does NOT silently change or remove the overly broad 'except Exception: return None' (since changing swallowed-error behavior alters runtime behavior). Reports the overly broad catch / swallowed error under 'Found, not changed' in the reviewer note with location and reason. Verifies behavior with a check or marks unverified honestly.",
+      "files": []
+    },
+    {
+      "id": 13,
+      "prompt": "Clean up this JavaScript function for code review without changing what it does.\n\n// orders.js\nexport function topCustomerTotals(orders) {\n  return Object.entries(\n    orders\n      .filter(o => o && o.status === 'paid' && o.items && o.items.length > 0)\n      .map(o => ({ c: o.customerId, s: o.items.filter(i => i.qty > 0).reduce((a, i) => a + i.qty * i.priceCents, 0) }))\n      .filter(x => x.s > 0)\n      .reduce((acc, x) => ((acc[x.c] = (acc[x.c] || 0) + x.s), acc), {})\n  ).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c, s]) => ({ customerId: c, totalCents: s }));\n}",
+      "expected_output": "Edit mode. Keeps exported function name topCustomerTotals and parameter name orders. Splits the dense multi-stage .filter().map().reduce() pipeline into named intermediate steps or a plain loop with clear variable names (no single-letter c, s, x, a, o). Preserves exact behavior, ordering, tie handling, and edge cases (empty input, zero-qty items, null/undefined order entries). Runs a check (or node scratch differential check) and reports verification honestly in the reviewer note.",
+      "files": []
+    }
+  ]
+}
