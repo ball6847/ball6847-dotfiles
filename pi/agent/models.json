@@ -16,6 +16,32 @@
         }
       }
     },
+    "voracompute": {
+      "name": "Vora Compute",
+      "api": "openai-completions",
+      "baseUrl": "https://api.voracompute.com/v1",
+      "apiKey": "$VORA_API_KEY",
+      "authHeader": true,
+      "models": [
+        {
+          "id": "qwen4-35b-a3b",
+          "name": "Qwen4 35B-A3B",
+          "contextWindow": 1000000,
+          "maxTokens": 32768,
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        }
+      ]
+    },
     "agnes": {
       "name": "Agnes AI",
       "api": "openai-completions",
