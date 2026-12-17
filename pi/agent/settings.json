@@ -18,13 +18,19 @@
     "npm:pi-provider-qoder",
     {
       "source": "git:github.com/ball6847/pi-pstack@main",
-      "skills": ["!**/skills/no-comments", "!skills/no-comments/**"]
+      "skills": [
+        "!**/skills/no-comments",
+        "!skills/no-comments/**"
+      ]
     },
-    "npm:@marshal/pi-stepfun-provider"
+    "npm:@marshal/pi-stepfun-provider",
+    "npm:pi-mistral-vibe"
   ],
   "quietStartup": true,
   "shellCommandPrefix": "[ -f \"$HOME/.lzshrc\" ] && source \"$HOME/.lzshrc\"",
-  "skills": ["!**/.agents/skills/**"],
+  "skills": [
+    "!**/.agents/skills/**"
+  ],
   "clearOnStart": true,
   "hideThinkingBlock": false,
   "enabledModels": [
