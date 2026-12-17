@@ -24,7 +24,7 @@
       ]
     },
     "npm:@marshal/pi-stepfun-provider",
-    "npm:pi-mistral-vibe"
+    "npm:@anierbeck/pi-mistral-bridge"
   ],
   "quietStartup": true,
   "shellCommandPrefix": "[ -f \"$HOME/.lzshrc\" ] && source \"$HOME/.lzshrc\"",
@@ -62,7 +62,8 @@
     "{\"source\":\"npm:pi-loop-mode\",\"scope\":\"user\"}": "2.5.4",
     "{\"source\":\"npm:pi-prefix-cache-compaction\",\"scope\":\"user\"}": "0.6.1",
     "{\"source\":\"npm:@aliou/pi-synthetic\",\"scope\":\"user\"}": "0.31.0",
-    "{\"source\":\"npm:pi-cache-optimizer\",\"scope\":\"user\"}": "2.10.13"
+    "{\"source\":\"npm:pi-cache-optimizer\",\"scope\":\"user\"}": "2.10.13",
+    "{\"source\":\"npm:@anierbeck/pi-mistral-bridge\",\"scope\":\"user\"}": "0.5.0"
   },
   "radiusIntroShown": true
 }
