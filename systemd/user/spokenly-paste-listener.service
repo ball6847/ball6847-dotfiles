@@ -1,0 +1,11 @@
+[Unit]
+Description=Rescue Spokenly SmartPaste ctrl+v on GNOME/Wayland
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/spokenly-paste-listener.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

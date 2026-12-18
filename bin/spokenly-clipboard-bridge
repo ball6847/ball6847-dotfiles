@@ -1,13 +1,33 @@
 #!/bin/sh
 set -eu
 
-runtime="${XDG_RUNTIME_DIR:-/tmp}/spokenly-clipboard-bridge"
+# systemd user services don't inherit the graphical session environment.
+# Set up what xclip/wl-copy need, tolerating restart/logout races.
+export DISPLAY="${DISPLAY:-:0}"
+export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+detect_xauthority() {
+    [ -n "${XAUTHORITY:-}" ] && return 0
+    for f in "$XDG_RUNTIME_DIR"/.mutter-Xwaylandauth.* /var/lib/gdm/.Xauthority "$HOME/.Xauthority"; do
+        if [ -f "$f" ]; then
+            XAUTHORITY="$f"
+            export XAUTHORITY
+            return 0
+        fi
+    done
+    return 1
+}
+detect_xauthority || true
+
+runtime="$XDG_RUNTIME_DIR/spokenly-clipboard-bridge"
 umask 077
 mkdir -p "$runtime"
 : > "$runtime/last"
 : > "$runtime/ready"
 
 while :; do
+    # auth file may appear after service start (login race) — retry until found
+    detect_xauthority || true
     tmp=$(mktemp "$runtime/current.XXXXXX")
     if timeout 1 xclip -selection clipboard -o > "$tmp" 2>/dev/null; then
         (

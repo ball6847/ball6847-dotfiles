@@ -44,13 +44,17 @@ def enable_keyboard_capabilities(fd, codes):
 
 
 def wait_for_clipboard_bridge(timeout=3.0):
+    # NOTE: polling wl-paste in a tight loop resets the Wayland caret blink
+    # (visible flicker in text inputs). Check sparsely instead of every 50 ms.
     runtime = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "spokenly-clipboard-bridge")
     ready_path = os.path.join(runtime, "ready")
     if not os.path.isdir(runtime):
         return
-    time.sleep(0.8)
     deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
+    for delay in (0.8, 0.8, 0.8, 0.6):
+        if time.monotonic() > deadline:
+            return
+        time.sleep(delay)
         try:
             with open(ready_path, "rb") as f:
                 bridged = f.read()
@@ -63,7 +67,6 @@ def wait_for_clipboard_bridge(timeout=3.0):
                 return
         except (OSError, subprocess.SubprocessError):
             pass
-        time.sleep(0.05)
 
 
 def chord(codes):
