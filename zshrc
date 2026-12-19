@@ -535,3 +535,5 @@ export PATH="$HOME/.minimax-code/bin:$PATH"
 
 # Added by MiniMax Code
 export PATH="$HOME/.minimax/bin:$PATH"
+
+[ -f "/home/ball6847/.local/share/vastai/env.sh" ] && . "/home/ball6847/.local/share/vastai/env.sh"  # vastai shell setup
