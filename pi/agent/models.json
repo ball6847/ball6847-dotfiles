@@ -1019,6 +1019,27 @@
           ],
           "reasoning": true,
           "contextWindow": 131072
+        },
+        {
+          "id": "Muse-Glimmer-1.5-30B-IQ3_M",
+          "input": [
+            "text",
+            "image"
+          ],
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "off": null,
+            "minimal": null,
+            "max": null
+          },
+          "compat": {
+            "supportsDeveloperRole": true
+          },
+          "contextWindow": 80000
         }
       ]
     },
