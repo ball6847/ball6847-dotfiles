@@ -53,7 +53,7 @@
     "strata/qwen4-35b-a3b-compact",
     "meta/muse-ember-1.1",
     "qoder/DeepSeek-Flash",
-    "voracompute/qwen4-35b-a3b",
+    "voracompute/*",
     "vastai-glimmer/**"
   ],
   "extensionChangelogVersions": {
