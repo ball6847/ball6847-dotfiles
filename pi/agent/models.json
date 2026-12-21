@@ -1039,7 +1039,7 @@
           "compat": {
             "supportsDeveloperRole": true
           },
-          "contextWindow": 130000
+          "contextWindow": 200000
         }
       ]
     },
