@@ -3,10 +3,16 @@
     "meta": {
       "modelOverrides": {
         "muse-ember-1.0": {
-          "input": ["text", "image"]
+          "input": [
+            "text",
+            "image"
+          ]
         },
         "muse-ember-1.1": {
-          "input": ["text", "image"]
+          "input": [
+            "text",
+            "image"
+          ]
         }
       }
     },
@@ -26,7 +32,10 @@
           "contextWindow": 1000000,
           "maxTokens": 32768,
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "cost": {
             "input": 0,
             "output": 0,
@@ -45,7 +54,10 @@
           "contextWindow": 1048576,
           "maxTokens": 32768,
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "low": "low",
             "medium": "medium",
@@ -81,7 +93,10 @@
           "contextWindow": 524288,
           "maxTokens": 65536,
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "cost": {
             "input": 0,
             "output": 0,
@@ -138,7 +153,10 @@
           }
         },
         "tencent/hy4-flash": {
-          "input": ["text", "image"]
+          "input": [
+            "text",
+            "image"
+          ]
         }
       }
     },
@@ -161,7 +179,10 @@
             "cacheRead": 0.3,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -182,7 +203,10 @@
             "cacheRead": 0.03,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -203,7 +227,10 @@
             "cacheRead": 0.006,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -224,7 +251,10 @@
             "cacheRead": 0.6,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -245,7 +275,10 @@
             "cacheRead": 0.012,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -266,7 +299,10 @@
             "cacheRead": 0.26,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -287,7 +323,10 @@
             "cacheRead": 0.52,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -308,7 +347,10 @@
             "cacheRead": 0.06,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -329,7 +371,10 @@
             "cacheRead": 0.06,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -350,7 +395,10 @@
             "cacheRead": 0.12,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -376,7 +424,10 @@
       "models": [
         {
           "id": "Muse-Glimmer-1.5-30B-IQ3_M",
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "reasoning": true,
           "thinkingLevelMap": {
             "low": "low",
@@ -390,7 +441,7 @@
           "compat": {
             "supportsDeveloperRole": true
           },
-          "contextWindow": 200000
+          "contextWindow": 150000
         }
       ]
     },
@@ -442,7 +493,10 @@
         {
           "id": "Ling-3.2-flash",
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "contextWindow": 1048576,
           "thinkingLevelMap": {
             "off": "off",
@@ -465,7 +519,10 @@
       "models": [
         {
           "id": "qwen4-35b-a3b-compact",
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "contextWindow": 131072,
           "reasoning": true,
           "thinkingLevelMap": {
