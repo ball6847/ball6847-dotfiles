@@ -1,24 +1,3 @@
-/**
- * Discover Skills Extension
- *
- * Registers the "discover_skills" tool so the agent can locate skills on disk
- * on demand, without them being advertised in the system prompt.
- *
- * Search order (first match per skill name wins), mirroring how Pi discovers skills:
- *   1. <cwd>/.agents/skills      (project, Agent Skills spec)
- *   2. <cwd>/.pi/skills          (project, this Pi's config dir)
- *   3. ~/.agents/skills          (global, Agent Skills spec)
- *   4. ~/.pi/agent/skills        (global, this Pi's agent dir)
- *
- * Uses Pi's own loadSkillsFromDir() so discovery semantics (frontmatter name,
- * description requirement, gitignore handling, SKILL.md layout) are identical
- * to what Pi itself does at startup.
- *
- * Usage:
- *   Copy to ~/.pi/agent/extensions/discover-skills.ts
- *   Or load with: pi -e ./discover-skills.ts
- */
-
 import { existsSync } from "fs";
 import { homedir } from "os";
 import { join } from "path";
@@ -45,6 +24,52 @@ interface DiscoveredSkill {
 	scope?: "project" | "global";
 }
 
+type SearchRoot = { dir: string; scope: "project" | "global" };
+
+function searchRoots(cwd: string): SearchRoot[] {
+	return [
+		{ dir: join(cwd, ".agents", "skills"), scope: "project" },
+		{ dir: join(cwd, CONFIG_DIR_NAME, "skills"), scope: "project" },
+		{ dir: join(homedir(), ".agents", "skills"), scope: "global" },
+		{ dir: join(getAgentDir(), "skills"), scope: "global" },
+	];
+}
+
+// loadSkillsFromDir is Pi's own loader. Frontmatter, gitignore, and layout
+// rules match startup discovery.
+function loadRoot(root: SearchRoot): Skill[] {
+	if (!existsSync(root.dir)) return [];
+	try {
+		return loadSkillsFromDir({ dir: root.dir, source: root.scope }).skills;
+	} catch {
+		return [];
+	}
+}
+
+function searchSkills(
+	roots: SearchRoot[],
+): { byName: Map<string, { skill: Skill; scope: "project" | "global" }>; searched: string[] } {
+	const byName = new Map<string, { skill: Skill; scope: "project" | "global" }>();
+	const searched: string[] = [];
+	for (const root of roots) {
+		if (!existsSync(root.dir)) continue;
+		searched.push(root.dir);
+		for (const skill of loadRoot(root)) {
+			if (!byName.has(skill.name)) byName.set(skill.name, { skill, scope: root.scope });
+		}
+	}
+	return { byName, searched };
+}
+
+function formatResults(results: DiscoveredSkill[], searched: string[]): string {
+	const lines = results.map((result) =>
+		result.found ? `${result.name} -> ${result.path} (${result.scope})` : `${result.name} -> not found`,
+	);
+	lines.push("");
+	lines.push(`Searched: ${searched.join(", ") || "(no skill directories exist)"}`);
+	return lines.join("\n");
+}
+
 export default function discoverSkills(pi: ExtensionAPI) {
 	pi.registerTool({
 		name: "discover_skills",
@@ -56,32 +81,7 @@ export default function discoverSkills(pi: ExtensionAPI) {
 		parameters: DiscoverSkillsParams,
 
 		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
-			const cwd = ctx.cwd;
-			const roots: Array<{ dir: string; scope: "project" | "global" }> = [
-				{ dir: join(cwd, ".agents", "skills"), scope: "project" },
-				{ dir: join(cwd, CONFIG_DIR_NAME, "skills"), scope: "project" },
-				{ dir: join(homedir(), ".agents", "skills"), scope: "global" },
-				{ dir: join(getAgentDir(), "skills"), scope: "global" },
-			];
-
-			// Load each root with Pi's own skill loader. First root to provide a
-			// name wins, matching Pi's collision handling.
-			const byName = new Map<string, { skill: Skill; scope: "project" | "global" }>();
-			const searched: string[] = [];
-			for (const root of roots) {
-				if (!existsSync(root.dir)) continue;
-				searched.push(root.dir);
-				try {
-					const { skills } = loadSkillsFromDir({ dir: root.dir, source: root.scope });
-					for (const skill of skills) {
-						if (!byName.has(skill.name)) {
-							byName.set(skill.name, { skill, scope: root.scope });
-						}
-					}
-				} catch {
-					// Unreadable root: skip, other roots still searched.
-				}
-			}
+			const { byName, searched } = searchSkills(searchRoots(ctx.cwd));
 
 			const results: DiscoveredSkill[] = params.names.map((name) => {
 				const hit = byName.get(name);
@@ -95,16 +95,8 @@ export default function discoverSkills(pi: ExtensionAPI) {
 				};
 			});
 
-			const lines = results.map((r) =>
-				r.found
-					? r.name + " -> " + r.path + " (" + r.scope + ")"
-					: r.name + " -> not found",
-			);
-			lines.push("");
-			lines.push("Searched: " + (searched.join(", ") || "(no skill directories exist)"));
-
 			return {
-				content: [{ type: "text", text: lines.join("\n") }],
+				content: [{ type: "text", text: formatResults(results, searched) }],
 				details: { results, searched },
 			};
 		},

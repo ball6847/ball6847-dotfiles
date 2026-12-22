@@ -1,14 +1,5 @@
-/**
- * mcode device-code OAuth flow.
- *
- * Port of ~/.pi/agent/mcode-token.mjs / the mcode CLI's oauth-client.ts:
- *   POST {accountOrigin}/oauth2/device/code  -> device code
- *   POST {accountOrigin}/oauth2/token         -> tokens (device_code or refresh_token grant)
- *
- * Two server shapes are supported:
- *   1. standard RFC 8628  -> poll with `device_code`
- *   2. MiniMax account    -> no device_code, poll with `user_code` and `expired_in` in ms
- */
+// Device-code flow. Standard RFC 8628 polls with device_code. The MiniMax
+// account variant polls with user_code and reports expired_in in ms.
 import { createHash, randomBytes } from "node:crypto";
 import {
 	DEVICE_GRANT_TYPE,
@@ -20,6 +11,8 @@ import {
 
 export const LOGIN_CANCELLED_MESSAGE = "Login cancelled";
 const REQUEST_TIMEOUT_MS = 15_000;
+// expired_in above this value is an absolute epoch in ms, not a duration.
+const ABSOLUTE_MS_THRESHOLD = 1_000_000_000_000;
 
 export interface McodeGrant {
 	accessToken: string;
@@ -36,7 +29,6 @@ export interface McodeGrant {
 export interface DeviceAuthorization {
 	deviceCode: string;
 	codeVerifier: string;
-	/** Which field the token endpoint expects while polling. */
 	pollParameter: "device_code" | "user_code";
 	userCode: string;
 	verificationUri: string;
@@ -52,7 +44,6 @@ interface FormResponse {
 	error?: string;
 }
 
-/** Abort a request when the parent signal aborts or the timeout elapses. */
 function withTimeout(signal: AbortSignal | undefined, ms: number) {
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(new Error("timeout")), ms);
@@ -115,8 +106,7 @@ async function postForm(
 		});
 	} catch (error) {
 		if (isCancelled(signal)) throw cancelled();
-		const reason = signal?.aborted ? "timed out" : String(error);
-		throw new Error(`mcode request to ${endpoint} failed: ${reason}`);
+		throw new Error(`mcode request to ${endpoint} failed: ${String(error)}`);
 	} finally {
 		timeout.dispose();
 	}
@@ -167,7 +157,16 @@ function parseScopes(value: unknown): string[] {
 	return [];
 }
 
-/** Only accept a usable bearer token that carries the agent.default scope. */
+function resolveScopes(
+	body: Record<string, unknown>,
+	claims: Record<string, unknown> | undefined,
+	previousScopes: string[] | undefined,
+): string[] {
+	const scopes = parseScopes(body.scope ?? claims?.scope ?? claims?.scp);
+	return scopes.length > 0 ? scopes : (previousScopes ?? []);
+}
+
+// Only a usable bearer token with the agent.default scope is accepted.
 export function parseTokenGrant(
 	body: Record<string, unknown>,
 	previousRefreshToken?: string,
@@ -178,9 +177,7 @@ export function parseTokenGrant(
 	const tokenType = readString(body, "token_type");
 	const expiresInSec = readPositiveNumber(body, "expires_in");
 	const claims = accessToken ? decodeJwtPayload(accessToken) : undefined;
-	// A refresh response may omit the scope; the previous grant still holds.
-	const scopes = parseScopes(body.scope ?? claims?.scope ?? claims?.scp);
-	const effectiveScopes = scopes.length > 0 ? scopes : (previousScopes ?? []);
+	const effectiveScopes = resolveScopes(body, claims, previousScopes);
 	if (
 		!accessToken ||
 		!refreshToken ||
@@ -206,7 +203,7 @@ export function parseTokenGrant(
 	return grant;
 }
 
-/** Only http(s) URLs are shown to the user or opened in a browser. */
+// Only http(s) URLs are shown to the user or opened in a browser.
 export function trustedHttpUrl(value: unknown): string | undefined {
 	if (typeof value !== "string" || !value.trim()) return undefined;
 	try {
@@ -217,7 +214,7 @@ export function trustedHttpUrl(value: unknown): string | undefined {
 	}
 }
 
-/** The MiniMax account page expects these markers to render the code form. */
+// The MiniMax account page expects these markers to render the code form.
 function markAuthorizationUrl(url: string): string {
 	try {
 		const parsed = new URL(url);
@@ -229,12 +226,16 @@ function markAuthorizationUrl(url: string): string {
 	}
 }
 
-/** The account variant reports the lifetime in milliseconds. */
+// The account variant reports the lifetime in ms, not seconds.
 function normalizeAccountExpiry(expiredIn: number | undefined): number | undefined {
 	if (expiredIn === undefined) return undefined;
-	if (expiredIn < 1_000_000_000_000) return expiredIn;
+	if (expiredIn < ABSOLUTE_MS_THRESHOLD) return expiredIn;
 	const remainingMs = expiredIn - Date.now();
 	return remainingMs > 0 ? Math.ceil(remainingMs / 1000) : undefined;
+}
+
+function verificationUriFor(complete: string | undefined, fallback: string): string {
+	return markAuthorizationUrl(complete ?? fallback);
 }
 
 export async function startDeviceAuthorization(
@@ -285,7 +286,7 @@ export async function startDeviceAuthorization(
 		codeVerifier,
 		pollParameter: usesAccountUserCodePolling ? "user_code" : "device_code",
 		userCode,
-		verificationUri: complete ? markAuthorizationUrl(complete) : markAuthorizationUrl(verificationUri),
+		verificationUri: verificationUriFor(complete, verificationUri),
 		verificationUriComplete: complete ? markAuthorizationUrl(complete) : undefined,
 		expiresInSec,
 		intervalSec,
@@ -352,7 +353,7 @@ export async function refreshAccessToken(
 	previousScopes?: string[],
 ): Promise<McodeGrant> {
 	if (!refreshToken.trim()) {
-		throw new Error("mcode refresh token is missing — run /login mcode again");
+		throw new Error("mcode refresh token is missing. Run /login mcode again");
 	}
 	const { ok, status, body, error } = await postForm(
 		`${config.accountOrigin}/oauth2/token`,

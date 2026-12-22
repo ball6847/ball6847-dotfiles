@@ -1,13 +1,4 @@
-/**
- * Mirror for the mcode CLI credential store (~/.minimax/auth/...).
- *
- * pi keeps its own copy of the credential in its credential store; this module
- * writes the CLI-native record shape so that
- *   - the `mcode` CLI stays logged in, and
- *   - ~/.pi/agent/mcode-token.mjs keeps printing a fresh access token.
- *
- * Writes are atomic (temp file + rename) and private (0600 files, 0700 dirs).
- */
+// CLI-native record shape. Writes are atomic, 0600 files, 0700 dirs.
 import { createHash, randomUUID } from "node:crypto";
 import { chmod, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -52,14 +43,12 @@ export interface CliNamespace {
 	recordKey: string;
 }
 
-/** Mirrors the CLI's data-dir resolution (MINIMAX_DATA_DIR / MAVIS_DATA_DIR). */
 export function resolveDataDir(): string {
 	const override = process.env.MINIMAX_DATA_DIR?.trim() || process.env.MAVIS_DATA_DIR?.trim();
 	if (override) return resolve(override);
 	return join(homedir(), ".minimax");
 }
 
-/** Same namespace layout and record key the mcode CLI uses. */
 export function cliNamespace(region: McodeRegion, dataDir = resolveDataDir()): CliNamespace {
 	const authHome = join(resolve(dataDir), "auth");
 	const namespaceHome = join(authHome, BUILD_ENV, region, MCODE_CLIENT_ID);
@@ -85,23 +74,17 @@ async function readStore(credentialPath: string): Promise<CliStore> {
 			return parsed as CliStore;
 		}
 	} catch {
-		// fresh store
+		// Missing or invalid file. Return an empty store.
 	}
 	return { schemaVersion: 1, records: {} };
 }
 
-/** Newest credential in the CLI store for one region, if any. */
 export async function readCliCredential(
 	region: McodeRegion,
 	dataDir = resolveDataDir(),
 ): Promise<CliCredential | undefined> {
 	const namespace = cliNamespace(region, dataDir);
-	let store: CliStore;
-	try {
-		store = await readStore(namespace.credentialPath);
-	} catch {
-		return undefined;
-	}
+	const store = await readStore(namespace.credentialPath);
 	const records = Object.values(store.records).filter(
 		(record) => typeof record.accessToken === "string" && record.accessToken.length > 0,
 	);
@@ -138,8 +121,8 @@ async function atomicWritePrivateFile(path: string, content: string): Promise<vo
 	}
 }
 
-/** Simple exclusive lock so we do not clobber a concurrent CLI write. */
-async function withLock<T>(lockPath: string, fn: () => Promise<T>): Promise<T> {
+// Exclusive lock. Prevents overwriting a concurrent CLI write.
+async function withLock<T>(lockPath: string, lockedOperation: () => Promise<T>): Promise<T> {
 	await mkdir(dirname(lockPath), { recursive: true, mode: 0o700 });
 	const deadline = Date.now() + 5_000;
 	for (;;) {
@@ -150,23 +133,36 @@ async function withLock<T>(lockPath: string, fn: () => Promise<T>): Promise<T> {
 		} catch (error) {
 			const code = (error as NodeJS.ErrnoException).code;
 			if (code !== "EEXIST" || Date.now() > deadline) {
-				// Give up on the lock rather than blocking the login flow.
+				// Give up on the lock. Do not block the login flow.
 				break;
 			}
 			await new Promise((resolve) => setTimeout(resolve, 150));
 		}
 	}
 	try {
-		return await fn();
+		return await lockedOperation();
 	} finally {
 		await unlink(lockPath).catch(() => undefined);
 	}
 }
 
-/**
- * Write the grant into the CLI store, merging with whatever is already there
- * so other providers/regions keep their records.
- */
+async function nextGeneration(statePath: string, prior: CliRecord | undefined): Promise<number> {
+	let generation = 0;
+	try {
+		const state = JSON.parse(await readFile(statePath, "utf8"));
+		const value = state?.generation;
+		if (Number.isSafeInteger(value)) generation = Math.max(generation, value as number);
+	} catch {
+		// No prior state file.
+	}
+	const priorGeneration = prior?.generation;
+	if (Number.isSafeInteger(priorGeneration)) {
+		generation = Math.max(generation, priorGeneration as number);
+	}
+	return generation + 1;
+}
+
+// Merge into the existing store. Other providers and regions keep records.
 export async function saveToCliStore(
 	grant: McodeGrant,
 	region: McodeRegion,
@@ -175,21 +171,7 @@ export async function saveToCliStore(
 	const namespace = cliNamespace(region, dataDir);
 	await withLock(namespace.lockPath, async () => {
 		const store = await readStore(namespace.credentialPath);
-
-		let generation = 0;
-		try {
-			const state = JSON.parse(await readFile(namespace.statePath, "utf8"));
-			const value = state?.generation;
-			if (Number.isSafeInteger(value)) generation = Math.max(generation, value as number);
-		} catch {
-			// no prior state
-		}
-		const prior = store.records[namespace.recordKey];
-		const priorGeneration = prior?.generation;
-		if (Number.isSafeInteger(priorGeneration)) {
-			generation = Math.max(generation, priorGeneration as number);
-		}
-		generation += 1;
+		const generation = await nextGeneration(namespace.statePath, store.records[namespace.recordKey]);
 
 		const record: CliRecord = {
 			schemaVersion: 1,
@@ -212,7 +194,7 @@ export async function saveToCliStore(
 			`${JSON.stringify(store, null, 2)}\n`,
 		);
 
-		const state = {
+		const newState = {
 			schemaVersion: 2,
 			status: "authenticated",
 			storeKind: "file",
@@ -224,7 +206,7 @@ export async function saveToCliStore(
 			expiresAtMs: grant.expiresAtMs,
 			generation,
 		};
-		await atomicWritePrivateFile(namespace.statePath, `${JSON.stringify(state, null, 2)}\n`);
+		await atomicWritePrivateFile(namespace.statePath, `${JSON.stringify(newState, null, 2)}\n`);
 	});
 	return namespace;
 }

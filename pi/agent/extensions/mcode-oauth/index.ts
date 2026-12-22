@@ -1,23 +1,8 @@
-/**
- * mcode (MiniMax Code plan) OAuth provider for pi.
- *
- * Registers the `mcode` provider (id unchanged, so `enabledModels: ["mcode/*"]`
- * keeps matching) with pi's built-in OAuth support:
- *
- *   /login mcode   -> device-code login against the MiniMax account service
- *   /mcode-status  -> region, token expiry, mirror location
- *
- * Token handling:
- *   - pi owns the canonical credential (its credential store, auth.json, mode
- *     0600) and calls refreshToken() when the access token is close to expiry.
- *   - every login/refresh is mirrored into the mcode CLI store
- *     (~/.minimax/auth/<env>/<region>/mcode-public/auth.json, 0600) so the
- *     `mcode` CLI and ~/.pi/agent/mcode-token.mjs keep working.
- *
- * The provider is OAuth-only: models.json keeps the model catalog, the
- * extension owns baseUrl / api / authHeader. No apiKey means `/login mcode`
- * goes straight to the browser instead of an auth-type menu.
- */
+// /login mcode: device-code login against the MiniMax account service.
+// /mcode-status: region, token expiry, mirror location.
+// pi owns the canonical credential and calls refreshToken() near expiry.
+// Every login and refresh mirrors into the mcode CLI store, 0600, so the
+// mcode CLI and ~/.pi/agent/mcode-token.mjs keep working.
 import type { ExtensionAPI, ProviderConfig } from "@earendil-works/pi-coding-agent";
 import type { OAuthCredentials, OAuthLoginCallbacks } from "@earendil-works/pi-ai";
 import { anthropicMessagesApi } from "@earendil-works/pi-ai/compat";
@@ -42,48 +27,37 @@ import { cliNamespace, readCliCredential, saveToCliStore } from "./store.ts";
 import { createRetryFetch } from "./transport.ts";
 import { MCODE_MODELS } from "./models.ts";
 
-/** Mirroring into the CLI store can be disabled with MCODE_MIRROR_CLI=0. */
 function mirroringEnabled(): boolean {
 	return process.env.MCODE_MIRROR_CLI?.trim() !== "0";
 }
 
+// Region the provider is currently registered for.
 let registeredRegion: McodeRegion | undefined;
 let extensionApi: ExtensionAPI | undefined;
 
-/**
- * The freshest grant this process knows about.
- *
- * pi's credential store holds the canonical token, but a 401 retry mints a new
- * one that pi does not know about yet. getApiKey() hands this token to pi so
- * the next request does not repeat the failed round trip.
- */
+// Freshest grant this process knows. A 401 retry mints a token pi does not
+// know yet. getApiKey() hands it to pi so the next request skips the round trip.
 let latestGrant: McodeGrant | undefined;
 
-/** Region the provider is currently registered for. */
 async function detectRegion(): Promise<McodeRegion> {
 	const fromEnv = regionFromEnv();
 	if (fromEnv) return fromEnv;
-	let best: McodeRegion | undefined;
-	let bestExpiry = 0;
+	let newestRegion: McodeRegion | undefined;
+	let newestExpiryMs = 0;
 	for (const region of ["en", "cn"] as McodeRegion[]) {
 		const credential = await readCliCredential(region).catch(() => undefined);
-		if (credential && credential.expiresAtMs > bestExpiry) {
-			best = region;
-			bestExpiry = credential.expiresAtMs;
+		if (credential && credential.expiresAtMs > newestExpiryMs) {
+			newestRegion = region;
+			newestExpiryMs = credential.expiresAtMs;
 		}
 	}
-	return best ?? DEFAULT_REGION;
+	return newestRegion ?? DEFAULT_REGION;
 }
 
 const anthropic = anthropicMessagesApi();
 
-/**
- * Mint a new access token after the server rejected the current one.
- *
- * The mirror store holds the freshest rotated refresh token (the `mcode` CLI
- * writes the same file), so it is tried first; the in-memory grant is the
- * fallback when mirroring is disabled.
- */
+// Mirror store first. It holds the freshest rotated refresh token. The
+// in-memory grant is the fallback when mirroring is disabled.
 let refreshInFlight: Promise<string | undefined> | undefined;
 
 async function forceRefreshToken(): Promise<string | undefined> {
@@ -119,14 +93,14 @@ async function forceRefreshToken(): Promise<string | undefined> {
 	}
 }
 
-/**
- * Replay a request that the account service answered with 401.
- *
- * The token was rotated away or revoked - pi would not recover on its own
- * because it only refreshes inside the 5-minute expiry window.
- */
+// pi only refreshes inside the 5-minute expiry window. A 401 means the token
+// was rotated or revoked. Replay the request with a fresh token.
 function providerFetch(base: typeof globalThis.fetch) {
 	return createRetryFetch(base, forceRefreshToken);
+}
+
+function isNewerGrant(grant: McodeGrant, credentials: OAuthCredentials): boolean {
+	return typeof credentials.expires === "number" && credentials.expires > grant.expiresAtMs;
 }
 
 function providerConfig(region: McodeRegion): ProviderConfig {
@@ -135,11 +109,7 @@ function providerConfig(region: McodeRegion): ProviderConfig {
 		baseUrl: apiBaseUrlFor(region),
 		api: "anthropic-messages",
 		authHeader: true,
-		// The catalog lives in the extension: pi-web's Models panel rewrites
-		// models.json and would otherwise leave the provider without models.
 		models: MCODE_MODELS,
-		// Same Anthropic adapter pi uses, but with a transport that recovers
-		// from a rejected access token.
 		streamSimple: (model, context, options) =>
 			anthropic.streamSimple(model, context, {
 				...options,
@@ -150,21 +120,15 @@ function providerConfig(region: McodeRegion): ProviderConfig {
 			isSubscription: true,
 			login: loginMcode,
 			refreshToken: refreshMcodeToken,
-			// Prefer the in-memory grant when it is the newer of the two: a 401
-			// retry mints a token that pi's credential store does not have yet.
 			getApiKey: (credentials: OAuthCredentials) => {
 				const grant = latestGrant;
 				if (!grant) return credentials.access;
-				if (typeof credentials.expires === "number" && credentials.expires > grant.expiresAtMs) {
-					return credentials.access;
-				}
-				return grant.accessToken;
+				return isNewerGrant(grant, credentials) ? credentials.access : grant.accessToken;
 			},
 		},
 	};
 }
 
-/** Point the provider at the right region after a login that changed it. */
 async function applyRegion(region: McodeRegion): Promise<void> {
 	if (!extensionApi || registeredRegion === region) return;
 	registeredRegion = region;
@@ -199,7 +163,14 @@ async function mirror(grant: McodeGrant, region: McodeRegion): Promise<void> {
 	}
 }
 
-/** onSelect is optional at runtime (older pi versions). */
+async function adoptGrant(grant: McodeGrant, region: McodeRegion): Promise<OAuthCredentials> {
+	await mirror(grant, region);
+	await applyRegion(region);
+	latestGrant = grant;
+	return toCredentials(grant, region);
+}
+
+// onSelect is optional at runtime. Older pi versions omit it.
 async function pickOption(
 	callbacks: OAuthLoginCallbacks,
 	message: string,
@@ -224,6 +195,18 @@ async function pickRegion(callbacks: OAuthLoginCallbacks): Promise<McodeRegion> 
 	return choice === "cn" ? "cn" : "en";
 }
 
+function reuseGrant(existing: { accessToken: string; refreshToken: string; expiresAtMs: number; scopes: string[] }): McodeGrant {
+	return {
+		accessToken: existing.accessToken,
+		refreshToken: existing.refreshToken,
+		tokenType: "Bearer",
+		scopes: existing.scopes.length > 0 ? existing.scopes : ["agent.default"],
+		audience: "agent-backend",
+		expiresInSec: Math.max(1, Math.floor((existing.expiresAtMs - Date.now()) / 1000)),
+		expiresAtMs: existing.expiresAtMs,
+	};
+}
+
 async function loginMcode(callbacks: OAuthLoginCallbacks): Promise<OAuthCredentials> {
 	const signal = callbacks.signal;
 	try {
@@ -239,19 +222,7 @@ async function loginMcode(callbacks: OAuthLoginCallbacks): Promise<OAuthCredenti
 			]);
 			if (choice === "reuse") {
 				callbacks.onProgress?.("Reusing the existing mcode session…");
-				const grant: McodeGrant = {
-					accessToken: existing.accessToken,
-					refreshToken: existing.refreshToken,
-					tokenType: "Bearer",
-					scopes: existing.scopes.length > 0 ? existing.scopes : ["agent.default"],
-					audience: "agent-backend",
-					expiresInSec: Math.max(1, Math.floor((existing.expiresAtMs - Date.now()) / 1000)),
-					expiresAtMs: existing.expiresAtMs,
-				};
-				await mirror(grant, region);
-				await applyRegion(region);
-				latestGrant = grant;
-				return toCredentials(grant, region);
+				return adoptGrant(reuseGrant(existing), region);
 			}
 		}
 
@@ -265,14 +236,22 @@ async function loginMcode(callbacks: OAuthLoginCallbacks): Promise<OAuthCredenti
 		});
 		callbacks.onProgress?.("Waiting for mcode login approval…");
 		const grant = await pollDeviceToken(config, authorization, signal);
-		await mirror(grant, region);
-		await applyRegion(region);
-		latestGrant = grant;
-		return toCredentials(grant, region);
+		return adoptGrant(grant, region);
 	} catch (error) {
 		if (signal?.aborted) throw new Error(LOGIN_CANCELLED_MESSAGE, { cause: error });
 		throw error;
 	}
+}
+
+async function refreshAndAdopt(
+	config: ReturnType<typeof regionConfig>,
+	region: McodeRegion,
+	refreshToken: string,
+	signal: AbortSignal,
+	previousScopes: string[] | undefined,
+): Promise<OAuthCredentials> {
+	const grant = await refreshAccessToken(config, refreshToken, signal, previousScopes);
+	return adoptGrant(grant, region);
 }
 
 async function refreshMcodeToken(
@@ -281,37 +260,29 @@ async function refreshMcodeToken(
 ): Promise<OAuthCredentials> {
 	const region = (credentials.region as McodeRegion | undefined) ?? DEFAULT_REGION;
 	const config = regionConfig(region);
-	const current = typeof credentials.refresh === "string" ? credentials.refresh : "";
+	const currentRefreshToken = typeof credentials.refresh === "string" ? credentials.refresh : "";
 	const previousScopes = Array.isArray(credentials.scopes)
 		? (credentials.scopes as string[])
 		: undefined;
 	try {
-		const grant = await refreshAccessToken(config, current, signal, previousScopes);
-		await mirror(grant, region);
-		await applyRegion(region);
-		latestGrant = grant;
-		return toCredentials(grant, region);
+		return await refreshAndAdopt(config, region, currentRefreshToken, signal, previousScopes);
 	} catch (error) {
 		if (signal?.aborted) throw error;
-		// The mcode CLI may have rotated the refresh token; adopt its newer copy.
+		// The mcode CLI may have rotated the refresh token. Adopt its newer copy.
 		const cli = await readCliCredential(region).catch(() => undefined);
-		if (cli?.refreshToken && cli.refreshToken !== current) {
+		if (cli?.refreshToken && cli.refreshToken !== currentRefreshToken) {
 			try {
-				const grant = await refreshAccessToken(config, cli.refreshToken, signal, previousScopes);
-				await mirror(grant, region);
-				await applyRegion(region);
-				latestGrant = grant;
-				return toCredentials(grant, region);
+				return await refreshAndAdopt(config, region, cli.refreshToken, signal, previousScopes);
 			} catch (recoveryError) {
 				throw new Error(
-					`mcode refresh failed — run /login mcode again (${
+					`mcode refresh failed. Run /login mcode again (${
 						recoveryError instanceof Error ? recoveryError.message : String(recoveryError)
 					})`,
 				);
 			}
 		}
 		throw new Error(
-			`mcode refresh failed — run /login mcode again (${
+			`mcode refresh failed. Run /login mcode again (${
 				error instanceof Error ? error.message : String(error)
 			})`,
 		);
@@ -321,13 +292,12 @@ async function refreshMcodeToken(
 export default function mcodeOAuthProvider(pi: ExtensionAPI): void {
 	extensionApi = pi;
 
-	// The provider must exist before the session starts, so resolve the region
-	// from the environment synchronously and refine it in the background.
+	// Register before the session starts. Resolve from env now. Refine in
+	// the background from the CLI store.
 	const region = regionFromEnv() ?? DEFAULT_REGION;
 	registeredRegion = region;
 	pi.registerProvider(MCODE_PROVIDER_ID, providerConfig(region));
 
-	// Pick up the region of an existing CLI session once the store is readable.
 	void detectRegion().then(async (detected) => {
 		if (detected !== registeredRegion) await applyRegion(detected);
 	});
@@ -351,13 +321,13 @@ export default function mcodeOAuthProvider(pi: ExtensionAPI): void {
 				lines.push(
 					`access token  : present${
 						credential.expiresAtMs && credential.expiresAtMs < Date.now()
-							? " (expired — /login mcode)"
+							? " (expired. /login mcode)"
 							: ""
 					}`,
 					`expires at    : ${expires}`,
 				);
 			} else {
-				lines.push("access token  : none — run /login mcode");
+				lines.push("access token  : none. Run /login mcode");
 			}
 			ctx.ui.notify(lines.join("\n"), "info");
 		},
