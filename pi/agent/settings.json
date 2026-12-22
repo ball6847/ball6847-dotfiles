@@ -60,10 +60,6 @@
   "clearOnStart": true,
   "hideThinkingBlock": false,
   "enabledModels": [
-    "lemonade/qwen-3.8-27b",
-    "lemonade/qwen-3.8-27b-v",
-    "lemonade/gemma-4-26b-a4b",
-    "mcode/MiniMax-M3.1-Flash",
     "qoder/Qwen3.8-Flash",
     "meta/muse-ember-1.0",
     "meta/muse-wonder-full-1.0-contributor",
@@ -79,10 +75,10 @@
     "meta/muse-ember-1.1",
     "qoder/DeepSeek-Flash",
     "voracompute/*",
-    "vastai-glimmer/**",
     "mistral-bridge/mistral-5-0-flash",
     "mistral-bridge/mistral-5-0-nano",
-    "lemonade/Muse-Glimmer-1.5-30B-IQ3_M"
+    "lemonade/Muse-Glimmer-1.5-30B-IQ3_M",
+    "qoder/Efficient"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
