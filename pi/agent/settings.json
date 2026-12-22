@@ -1,7 +1,7 @@
 {
   "lastChangelogVersion": "1.11.0",
-  "defaultProvider": "qoder",
-  "defaultModel": "MiniMax-M4",
+  "defaultProvider": "mistral-bridge",
+  "defaultModel": "mistral-5-0-nano",
   "defaultThinkingLevel": "high",
   "thinkingBudgets": {
     "minimal": 1024,
@@ -21,11 +21,35 @@
       "source": "git:github.com/ball6847/pi-pstack@main",
       "skills": [
         "!**/skills/no-comments",
-        "!skills/no-comments/**"
+        "!skills/no-comments/**",
+        "!**/skills/unslop",
+        "!skills/unslop/**"
       ]
     },
     "npm:@marshal/pi-stepfun-provider",
-    "npm:@anierbeck/pi-mistral-bridge"
+    "npm:@anierbeck/pi-mistral-bridge",
+    {
+      "source": "git:github.com/ball6847/pikit@patch",
+      "extensions": [
+        "-agent/extensions/styled-outputs/",
+        "-agent/extensions/subagents/index.ts",
+        "-agent/extensions/llm-council/index.ts",
+        "-agent/extensions/caveman/index.ts",
+        "-agent/extensions/artifacts/index.ts",
+        "-agent/extensions/env-loader/index.ts",
+        "-agent/extensions/web-access/index.ts",
+        "-agent/extensions/chat-mode/index.ts",
+        "-agent/extensions/plan-mode/index.ts",
+        "-agent/extensions/permission-gate/index.ts",
+        "-agent/extensions/mcp/index.ts"
+      ],
+      "skills": [
+        "-agent/skills/add-ollama-cloud-model/SKILL.md",
+        "-agent/skills/gh/SKILL.md",
+        "-agent/skills/pi-extension-builder/SKILL.md",
+        "-agent/skills/pr-review/SKILL.md"
+      ]
+    }
   ],
   "quietStartup": true,
   "shellCommandPrefix": "[ -f \"$HOME/.lzshrc\" ] && source \"$HOME/.lzshrc\"",
