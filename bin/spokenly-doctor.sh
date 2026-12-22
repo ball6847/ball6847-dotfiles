@@ -131,6 +131,43 @@ if command -v xclip >/dev/null 2>&1 && command -v wl-paste >/dev/null 2>&1; then
     else
         warn "clipboards differ (x11='${x11%?*}' wayland='${wayland%?*}') - bridge may be down"
     fi
+    # wl-copy must never hold the bridge lock (inherited fd 9), and no flock
+    # may be queued on it (WRITE* in lslocks = blocked): that is the
+    # "works once, then stops" deadlock.
+    if command -v lslocks >/dev/null 2>&1; then
+        lockstate=$(lslocks 2>/dev/null | grep 'spokenly-clipboard-bridge/lock' || true)
+        if printf '%s' "$lockstate" | grep -Eq 'wl-copy|WRITE\*'; then
+            fail "bridge lock deadlocked (wl-copy holder or blocked flock): systemctl --user restart spokenly-clipboard-bridge"
+        else
+            ok "bridge lock free (no wl-copy holder, no blocked flock)"
+        fi
+    fi
+    # Sync above can pass via mutter's native XWayland sync while the bridge
+    # itself is dead (e.g. stale XAUTHORITY after Xwayland restart, service
+    # still "active"). Only the bridge writes $ready, so require it to have
+    # processed the current X11 selection. Retry to cover its 0.5s poll.
+    ready="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/spokenly-clipboard-bridge/ready"
+    if [ -n "$x11" ] && [ -f "$ready" ]; then
+        bridged=$(cat "$ready" 2>/dev/null || true)
+        tries=0
+        while [ "$bridged" != "$x11" ] && [ "$tries" -lt 3 ]; do
+            sleep 1
+            x11=$(timeout 2 xclip -selection clipboard -o 2>/dev/null || true)
+            bridged=$(cat "$ready" 2>/dev/null || true)
+            tries=$((tries + 1))
+        done
+        if [ -n "$x11" ] && [ "$bridged" = "$x11" ]; then
+            ok "bridge processed current X11 selection (ready file matches)"
+        elif [ -z "$x11" ]; then
+            warn "clipboard emptied during bridge check, skipping ready check"
+        else
+            fail "bridge not processing: ready file stale ($(stat -c %y "$ready" 2>/dev/null | cut -d. -f1)) - stale XAUTHORITY? systemctl --user restart spokenly-clipboard-bridge"
+        fi
+    elif [ -n "$x11" ]; then
+        fail "bridge ready file missing: $ready"
+    else
+        warn "clipboard empty, skipping bridge ready check"
+    fi
 else
     warn "xclip/wl-paste not available, skipping sync check"
 fi

@@ -182,7 +182,8 @@ def main():
                     if state.ctrl_down and not state.triggered:
                         state.triggered = True
                         print("LEFTCTRL+V chord detected, injecting RIGHTCTRL+V", flush=True)
-                        wait_bridge_ready(time.time())
+                        if not wait_bridge_ready(time.time()):
+                            print("bridge ready timeout: no new selection published, injecting anyway", file=sys.stderr, flush=True)
                         try:
                             keyboard.tap_chord([KEY_RIGHTCTRL, KEY_V])
                             print("injected RIGHTCTRL+V", flush=True)

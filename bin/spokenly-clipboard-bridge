@@ -7,7 +7,10 @@ export DISPLAY="${DISPLAY:-:0}"
 export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 detect_xauthority() {
-    [ -n "${XAUTHORITY:-}" ] && return 0
+    # Xwayland rotates this file on session restart; a set-but-deleted path
+    # must be re-detected, or every xclip call fails silently forever.
+    if [ -n "${XAUTHORITY:-}" ] && [ -f "$XAUTHORITY" ]; then return 0; fi
+    unset XAUTHORITY
     for f in "$XDG_RUNTIME_DIR"/.mutter-Xwaylandauth.* /var/lib/gdm/.Xauthority "$HOME/.Xauthority"; do
         if [ -f "$f" ]; then
             XAUTHORITY="$f"
@@ -35,7 +38,10 @@ while :; do
             if ! cmp -s "$tmp" "$runtime/last"; then
                 cp "$tmp" "$runtime/last.next"
                 mv "$runtime/last.next" "$runtime/last"
-                wl-copy < "$tmp"
+                # 9>&- : wl-copy daemonizes to hold the selection; if it
+                # inherits fd 9 the flock is never released and every later
+                # cycle blocks forever (works once, then stops).
+                wl-copy 9>&- < "$tmp"
                 cp "$tmp" "$runtime/ready.next"
                 mv "$runtime/ready.next" "$runtime/ready"
             fi
