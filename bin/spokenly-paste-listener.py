@@ -29,7 +29,17 @@ import os
 import select
 import struct
 import sys
+import threading
 import time
+
+try:
+    import gi
+    gi.require_version("Atspi", "2.0")
+    from gi.repository import Atspi
+    _ATSPI_OK = True
+except Exception:
+    Atspi = None
+    _ATSPI_OK = False
 
 EV_SYN, EV_KEY = 0x00, 0x01
 UI_DEV_CREATE = 0x5501
@@ -42,6 +52,7 @@ EVENT_FMT = "@llHHi"  # native layout: 24 bytes on x86_64, 16 on 32-bit
 EVENT_SIZE = struct.calcsize(EVENT_FMT)
 SETUP_FMT = "=Hhhh80sI"
 NAME_SIZE = 80
+MIN_INJECT_DELAY_SECS = 1.2
 
 RUNTIME = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "spokenly-clipboard-bridge")
 READY = os.path.join(RUNTIME, "ready")
@@ -96,6 +107,84 @@ class UInputKeyboard:
             time.sleep(0.02)
 
 
+class FocusTracker:
+    """Track the last non-Spokenly ACTIVE window via AT-SPI.
+
+    Spokenly's Transcribing overlay takes keyboard focus before it injects
+    ctrl+v. Mutter does not return focus to the previous window when the
+    overlay hides. Without restoring focus, RIGHTCTRL+V lands in the
+    overlay or desktop instead of the user's text field. Polling AT-SPI
+    every 0.5 s records the last window the user was working in.
+    restore_focus() re-activates it before injecting.
+    """
+
+    STATE_ACTIVE = 1
+    POLL_INTERVAL_SECS = 0.5
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._last_target = None
+        self._stop = False
+        if _ATSPI_OK:
+            threading.Thread(target=self._poll, daemon=True).start()
+
+    def _frames(self):
+        desktop = Atspi.get_desktop(0)
+        for app_index in range(desktop.get_child_count()):
+            app = desktop.get_child_at_index(app_index)
+            if not app:
+                continue
+            app_name = app.get_name() or ""
+            for window_index in range(app.get_child_count()):
+                win = app.get_child_at_index(window_index)
+                if win:
+                    yield app_name, win.get_name() or "", win
+
+    @staticmethod
+    def _is_spokenly(app_name, win_name):
+        return "spokenly" in app_name.lower() or "spokenly" in win_name.lower()
+
+    def _poll(self):
+        while not self._stop:
+            try:
+                for app_name, win_name, win in self._frames():
+                    if self._is_spokenly(app_name, win_name):
+                        continue
+                    if win.get_state_set().contains(self.STATE_ACTIVE):
+                        with self._lock:
+                            self._last_target = (app_name, win_name)
+            except Exception:
+                pass
+            time.sleep(self.POLL_INTERVAL_SECS)
+
+    def _spokenly_active(self):
+        for app_name, win_name, win in self._frames():
+            if self._is_spokenly(app_name, win_name) and win.get_state_set().contains(self.STATE_ACTIVE):
+                return True
+        return False
+
+    def restore_focus(self):
+        if not _ATSPI_OK:
+            return
+        try:
+            if not self._spokenly_active():
+                return
+            with self._lock:
+                target = self._last_target
+            if not target:
+                print("focus restore skipped: no previous window recorded", flush=True)
+                return
+            for app_name, win_name, win in self._frames():
+                if (app_name, win_name) == target:
+                    if win.do_action(0):
+                        print(f"restored focus to {app_name} / {win_name[:40]}", flush=True)
+                        time.sleep(0.3)
+                    return
+            print(f"focus restore skipped: {target} no longer present", flush=True)
+        except Exception as e:
+            print(f"focus restore failed: {e}", file=sys.stderr, flush=True)
+
+
 def wait_bridge_ready(since, timeout=3.0):
     """Wait until the bridge publishes a new clipboard selection.
 
@@ -124,6 +213,7 @@ class KeyboardState:
 def main():
     fds = {}  # fd -> (event_name, KeyboardState)
     keyboard = None
+    focus_tracker = FocusTracker()
     last_scan = 0.0
     while True:
         if keyboard is None:
@@ -181,9 +271,16 @@ def main():
                 elif code == KEY_V and value == 1:
                     if state.ctrl_down and not state.triggered:
                         state.triggered = True
+                        chord_at = time.monotonic()
                         print("LEFTCTRL+V chord detected, injecting RIGHTCTRL+V", flush=True)
                         if not wait_bridge_ready(time.time()):
                             print("bridge ready timeout: no new selection published, injecting anyway", file=sys.stderr, flush=True)
+                        # Spokenly's overlay hides about 1 s after the chord.
+                        # Injecting earlier lands in the overlay.
+                        remaining = MIN_INJECT_DELAY_SECS - (time.monotonic() - chord_at)
+                        if remaining > 0:
+                            time.sleep(remaining)
+                        focus_tracker.restore_focus()
                         try:
                             keyboard.tap_chord([KEY_RIGHTCTRL, KEY_V])
                             print("injected RIGHTCTRL+V", flush=True)
