@@ -11,7 +11,13 @@
     "high": 32768
   },
   "packages": [
-    "npm:pi-browser-harness",
+    {
+      "source": "npm:pi-browser-harness",
+      "extensions": [],
+      "skills": [],
+      "prompts": [],
+      "themes": []
+    },
     "npm:pi-cache-optimizer",
     "npm:pi-exit-command",
     "npm:pi-meta-oauth",
