@@ -142,6 +142,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$SUDO_HOME/.dotfiles/bin:$SUDO_HOM
 export TMUX_VERSION=$(tmux -V | grep -o '[0-9]\+\.[0-9]\+' | head -1)
 export TMUX_AGENT_LABEL_MODEL="zenmux/deepseek/deepseek-v4.1-flash"
 export TMUX_AGENT_LABEL_EXTENSION="~/.pi/agent/git/github.com/ball6847/pi-zenmux"
+export VIBE_TOKEN_STORE=file
 # export GIT_COMMIT_AI_MODEL="ollama-cloud/devstral-small-2:24b"
 
 # prevent plugin to add unknown true
@@ -537,3 +538,7 @@ export PATH="$HOME/.minimax-code/bin:$PATH"
 export PATH="$HOME/.minimax/bin:$PATH"
 
 [ -f "/home/ball6847/.local/share/vastai/env.sh" ] && . "/home/ball6847/.local/share/vastai/env.sh"  # vastai shell setup
+
+# Disable pstack subagent + todo tools
+export PSTACK_DISABLE_SUBAGENT=1
+export PSTACK_DISABLE_TODO=1

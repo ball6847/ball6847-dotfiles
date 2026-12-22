@@ -211,3 +211,7 @@ eval "$(zoxide init bash)"
 
 # Added by MiniMax Code
 export PATH="/Users/ball6847/.minimax/bin:$PATH"
+
+# Disable pstack subagent + todo tools
+export PSTACK_DISABLE_SUBAGENT=1
+export PSTACK_DISABLE_TODO=1
