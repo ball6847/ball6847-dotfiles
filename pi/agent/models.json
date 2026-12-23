@@ -534,6 +534,24 @@
             "xhigh": "xhigh",
             "max": null
           }
+        },
+        {
+          "id": "glimmer-gsq-rco-iq3_s",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 131072,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "xhigh": "xhigh",
+            "high": "high",
+            "medium": "medium",
+            "low": "low",
+            "off": null,
+            "minimal": null,
+            "max": null
+          }
         }
       ]
     }

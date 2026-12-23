@@ -1,7 +1,7 @@
 {
   "lastChangelogVersion": "1.11.0",
-  "defaultProvider": "mistral-bridge",
-  "defaultModel": "mistral-5-0-nano",
+  "defaultProvider": "mistral",
+  "defaultModel": "mistral-5-nano",
   "theme": "slop",
   "defaultThinkingLevel": "high",
   "thinkingBudgets": {
@@ -77,14 +77,16 @@
     "stepfun/step-3.7-flash",
     "stepfun/step-5",
     "qoder/MiniMax-M4",
-    "strata/qwen4-35b-a3b-compact",
+    "strata/*",
     "meta/muse-ember-1.1",
     "qoder/DeepSeek-Flash",
     "voracompute/*",
     "mistral-bridge/mistral-5-0-flash",
     "mistral-bridge/mistral-5-0-nano",
     "lemonade/Muse-Glimmer-1.5-30B-IQ3_M",
-    "qoder/Efficient"
+    "qoder/Efficient",
+    "mistral/mistral-5-nano",
+    "mistral/mistral-5-flash"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
@@ -102,5 +104,10 @@
     "ignoreCwdPatterns": [
       "^/tmp/openbot-profile-[A-Za-z0-9]{6}$"
     ]
-  }
+  },
+  "defaultTools": [
+    "+grep",
+    "+find",
+    "+ls"
+  ]
 }

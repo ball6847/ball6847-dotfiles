@@ -35,3 +35,5 @@ pi/agent/extensions/*.json
 # Catch it anywhere it is mistakenly created inside the worktree.
 # Basename-only, so it does not match *.example.json above.
 vastai-base-url.json
+
+# Local pi-mistral-bridge config (askVibe.autoApprove etc.) — keep out of dotfiles
