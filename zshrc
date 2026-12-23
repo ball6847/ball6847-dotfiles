@@ -164,7 +164,6 @@ alias chmodfix='sudo find -type d -print0 | xargs -0 -I {} chmod 755 {} && sudo 
 alias clipboard="xsel --clipboard"
 alias gen-cert="openssl req -newkey rsa:2048 -new -nodes -x509 -days 3650 -keyout key.pem -out cert.pem"
 alias gen-prettier="cp ~/.dotfiles/prettierrc .prettierrc"
-alias m="SERVE_MD_DOT_WHITELIST=.agents,.context,.pi serve-md serve --network --watch"
 alias software-update="sudo apt update && sudo apt upgrade -y && sudo apt autoremove -y"
 alias t="task"
 alias v="nvim"
