@@ -554,6 +554,46 @@
           }
         }
       ]
+    },
+    "openrouter": {
+      "compat": {
+        "sendSessionAffinityHeaders": true,
+        "supportsEagerToolInputStreaming": true,
+        "supportsStrictTools": false,
+        "supportsLongCacheRetention": false,
+        "supportsCacheControlOnTools": false
+      },
+      "models": [
+        {
+          "id": "tencent/hy4.1-flash",
+          "name": "Tencent: Hy4.1 flash",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 65536,
+          "cost": {
+            "input": 0.035,
+            "output": 0.1405,
+            "cacheRead": 0.0015,
+            "cacheWrite": 0
+          },
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": null,
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": null
+          },
+          "compat": {
+            "thinkingFormat": "openrouter"
+          }
+        }
+      ]
     }
   }
 }
