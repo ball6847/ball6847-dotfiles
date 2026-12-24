@@ -9,8 +9,6 @@ useDefault = true
 paths = [
     # kimi: gitignored local runtime data (credentials/sessions/telemetry)
     "kimi",
-    # qoder: gitignored local runtime data
-    "qoder",
     # vibe: gitignored local runtime data
     "vibe",
     # agent-browser: gitignored local runtime data

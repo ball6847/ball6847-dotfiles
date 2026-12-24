@@ -588,7 +588,6 @@ def default_specs() -> list:
         "kimi",
         "vibe",
         "agent-browser",
-        "qoder",
         "gemini",
         "dsh/settings.yaml",
     ]

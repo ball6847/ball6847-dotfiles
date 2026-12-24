@@ -285,7 +285,6 @@ alias pa="prime-agent"
 pim() {
   pi --list-models 2>/dev/null | tail -n +2 | awk '{print $1"/"$2}'
 }
-alias qodercli='qodercli --yolo'
 alias qw="qwen --yolo"
 alias vb="vibe --agent auto-approve"
 
@@ -524,11 +523,6 @@ if [ -x "$HOME/.grok/bin/grok" ]; then
   export PATH="$HOME/.grok/bin:$PATH"
 fi
 # <<< grok installer <<<
-
-# QODER_DISPATCHER_PATH v1
-path=("$HOME/.qoder/entry" ${path:#"$HOME/.qoder/entry"})
-export PATH
-# END QODER_DISPATCHER_PATH v1
 
 # MiniMax Code CLI
 export PATH="$HOME/.minimax-code/bin:$PATH"

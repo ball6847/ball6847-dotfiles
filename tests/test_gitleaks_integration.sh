@@ -42,7 +42,6 @@ check_exists "gitleaks-hooks/pre-push"
 check_contains ".gitleaks.toml" "useDefault = true"
 check_contains ".gitleaks.toml" "paths"
 check_contains ".gitleaks.toml" "kimi"
-check_contains ".gitleaks.toml" "qoder"
 
 # .gitleaksignore content
 check_contains ".gitleaksignore" "commit:file:rule"
