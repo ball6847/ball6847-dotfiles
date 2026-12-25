@@ -56,11 +56,15 @@
         "-agent/skills/pi-extension-builder/SKILL.md",
         "-agent/skills/pr-review/SKILL.md"
       ]
-    }
+    },
+    "npm:@quintinshaw/pi-dynamic-workflows",
+    "npm:@agimon-ai/po-team"
   ],
   "quietStartup": true,
   "shellCommandPrefix": "[ -f \"$HOME/.lzshrc\" ] && source \"$HOME/.lzshrc\"",
-  "skills": ["!**/.agents/skills/**"],
+  "skills": [
+    "!**/.agents/skills/**"
+  ],
   "clearOnStart": true,
   "hideThinkingBlock": false,
   "enabledModels": [
@@ -99,7 +103,13 @@
   },
   "radiusIntroShown": true,
   "piWeb": {
-    "ignoreCwdPatterns": ["^/tmp/openbot-profile-[A-Za-z0-9]{6}$"]
+    "ignoreCwdPatterns": [
+      "^/tmp/openbot-profile-[A-Za-z0-9]{6}$"
+    ]
   },
-  "defaultTools": ["+grep", "+find", "+ls"]
+  "defaultTools": [
+    "+grep",
+    "+find",
+    "+ls"
+  ]
 }
