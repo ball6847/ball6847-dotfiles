@@ -1,0 +1,12 @@
+[
+  { "query": "review Go error handling", "expect": "golang-error-handling" },
+  { "query": "test web application in a real browser screenshot", "expect": "web-testing" },
+  { "query": "detect AI slop in code before merge", "expect": "ai-slop-detect" },
+  { "query": "clean up merged git worktrees", "expect": "cleanup-merged-worktrees" },
+  { "query": "create a kanban card", "expect": "kanban-card" },
+  { "query": "design an API specification", "expect": "api-design-guide" },
+  { "query": "browser automation take a screenshot", "expect": "agent-browser" },
+  { "query": "Go naming conventions", "expect": "golang-naming" },
+  { "query": "create a new skill from scratch", "expect": "skill-creator" },
+  { "query": "analyze codebase detect language framework", "expect": "detect-stack" }
+]
