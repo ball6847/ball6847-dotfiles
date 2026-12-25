@@ -74,7 +74,6 @@
     "meta/muse-wonder-1.0",
     "meta/muse-spark-1.3-contributor",
     "meta/muse-spark-1.3",
-    "stepfun/step-3.7-flash",
     "stepfun/step-5",
     "qoder/MiniMax-M4",
     "strata/*",
@@ -86,7 +85,8 @@
     "lemonade/Muse-Glimmer-1.5-30B-IQ3_M",
     "qoder/Efficient",
     "mistral/mistral-5-nano",
-    "mistral/mistral-5-flash"
+    "mistral/mistral-5-flash",
+    "stepfun/deepseek-v4.1-flash"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
