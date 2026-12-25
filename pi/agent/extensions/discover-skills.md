@@ -34,6 +34,10 @@ discover_skills({
 - Blank/whitespace `query` ≡ omitted (list mode, not zero-results).
 - One ranking pass feeds both contracts: text `content` for the TUI, `details` for machine use.
 
+### Tool description (the only affordance left)
+
+Post-`strip-skills` the model never sees a catalog, so the tool `description` is the entire discovery affordance — today's text only describes exact-name lookup and actively teaches the dead end. Rewrite it to teach query formulation, e.g. "Describe the task as a `query` ('review Go error handling') to get ranked skills with reasons; use `names` only when you already know exact skill names; call with `{}` to list the catalog." Keep it concise — it ships with every tool declaration.
+
 ### Result UX (text vs details)
 
 - Ranked mode, one line per hit: `1. playwright-ci (project, score 23) — run Playwright tests in CI [matched: playwright, ci] -> /path/SKILL.md`. Truncate `description` to ~160 chars.
@@ -59,13 +63,16 @@ Near-miss suggest (exact-mode misses only): case-insensitive substring matches f
 ## Caching + discovery parity
 
 - Ancestor walk: for each project root kind (`.agents/skills`, `<agentDir>/skills` per current `searchRoots`), walk from `cwd` up to the git root (`git rev-parse --show-toplevel`; cwd-only fallback when git fails). Nearest-first, so first-wins matches Pi's documented collision rule ("Name collisions keep the first discovered skill"). Keep `loadSkillsFromDir` as the loader so frontmatter/gitignore/layout rules stay identical to startup.
-- Cache: module-level `Map` keyed by `cwd` → `{ byName, searched, warnings, dirMtimes }`. No file watchers (extension guidance forbids background resources from the factory). Each call stats the known skill dirs and rescans only on mtime change, otherwise `cacheHit: true`. Clear on `session_shutdown` with `reason: "reload"` and on `resources_discover` with `reason: "reload"` — both are verified lifecycle events, so this is the `/reload` invalidation with no new hook needed.
+- Cache: module-level `Map` keyed by `cwd` → `{ byName, searched, warnings, dirMtimes, gitRoot }`, capped at ~20 entries with oldest-first eviction (long-lived process × many `cwd`s = unbounded growth otherwise). No file watchers (extension guidance forbids background resources from the factory). Each call stats the known skill dirs and rescans only on mtime change, otherwise `cacheHit: true`. Memoize the `gitRoot` per entry — never shell `git rev-parse` on a cache hit. Clear on `session_shutdown` / `resources_discover` with `reason: "reload"` — both are verified lifecycle events, so this is the `/reload` invalidation with no new hook needed (if module state turns out not to survive rebind, the clear is merely belt-and-braces; confirm once, don't build around it).
 
-## Diagnostics (replaces the silent `catch {}`)
+## Diagnostics (reuse the loader's, don't invent new ones)
 
-- `loadRoot` records instead of swallowing: `{ path, reason }` for unreadable/malformed `SKILL.md`.
-- `searchSkills` records shadowed duplicates: `{ name, kept: { path, scope }, shadowed: path }`.
-- Both land in `details.warnings`; text shows only the count + first 10. Warnings are computed at rescan time and cached with the results — zero per-call cost on cache hits.
+`loadSkillsFromDir` already returns `{ skills, diagnostics }` — `ResourceDiagnostic` (`{ type, message, path?, collision? }`, collisions carrying winner/loser paths; verified in `dist/core/skills.d.ts` + `dist/core/diagnostics.d.ts`). Today's code discards everything but `.skills`. Change `loadRoot` to return both and forward loader diagnostics verbatim into `details.warnings`: malformed-`SKILL.md` reporting comes free, no custom `{ path, reason }` envelope, no new parsing code. Only cross-root shadowing (a project root hiding a same-named global skill across separate `loadRoot` calls — invisible to any single loader invocation) still needs hand-tracking: `{ name, kept: path, shadowed: path }`.
+- Warnings are computed at rescan time and cached with the results — zero per-call cost on cache hits. Text shows count + first 10; full list in `details.warnings`.
+
+## `disable-model-invocation` policy
+
+Filtering happens in `formatSkillsForPrompt`, not the loader — `Skill.disableModelInvocation` survives loading (verify at build time; see open question 4). So `discover_skills` currently surfaces skills even the unstripped prompt listing would hide. Match the listing's semantics: omit flagged skills from `query` ranking and list mode, but still resolve them via exact `names` with a `modelInvocation: false` flag and a one-line `direct /skill:name invocation only` note. Rationale: query mode replaces the stripped listing, so it should show what the listing would have shown; exact lookup stays a deliberate, explicit path.
 
 ## Token / trust guards
 
@@ -102,14 +109,17 @@ Near-miss suggest (exact-mode misses only): case-insensitive substring matches f
 6. `include: "full"` → top hit's `SKILL.md` content returned inline capped at 8 KB with truncation marker; default remains path-only.
 7. Skill in a parent `.agents/skills/` (above `cwd`, below git root) is found.
 8. Second identical call → `details.cacheHit: true`; skill added on disk → found on next call (mtime rescan).
-9. Shadowed duplicate + malformed `SKILL.md` → present in `details.warnings` with paths, absent from ranked results.
-10. `queries.json` golden set (~10 query→expected pairs) passes top-3 hit rate 100%; rerun after any scoring tweak.
+9. Shadowed duplicate + malformed `SKILL.md` → loader diagnostics surface verbatim in `details.warnings` with paths; cross-root shadow tracked with kept/shadowed paths; offending skills absent from ranked results.
+10. `disable-model-invocation` skill: omitted from `query` ranking and `{}` listing, but exact `names` resolves it with `modelInvocation: false`.
+11. 25 distinct `cwd`s then a repeat of the first → still correct (eviction exercised); `git rev-parse` failure → cwd-only fallback, still lists cwd-level skills.
+12. `queries.json` golden set (~10 query→expected pairs) passes top-3 hit rate 100%; rerun after any scoring tweak.
 
 ## Open questions
 
 1. Settings/package-resolved skill paths: is there a runtime accessor for the merged skill dirs (incl. `resources_discover` contributions), or does parity stop at the ancestor walk? If none, the ancestor walk plus the four current roots is the documented scope.
 2. Is 8 KB the right `full` cap, and should `full` force `limit: 1` server-side regardless of what the model passes?
 3. Does the golden set actually need the context boost, or does token scoring already cover it? Don't build step 4 on intuition.
+4. Does `loadSkillsFromDir` pre-filter `disable-model-invocation` skills, or only flag them? The §policy above assumes flag-only — one console-log at build time settles it; if the loader already drops them, exact-`names` resolution needs its own bypass read.
 
 ## Non-goals
 
