@@ -53,6 +53,14 @@ Post-`strip-skills` the model never sees a catalog, so the tool `description` is
 - Empty catalog: list mode returns one actionable line — `No skills found. Add one at <cwd>/.agents/skills/<name>/SKILL.md, then call again with {refresh: true}.` — not a bare header.
 - `details.cacheHit: boolean` makes the cache observable (see acceptance check 8).
 
+### Failure + validation contract (verified in docs/extensions.md)
+
+- Shape errors never reach `execute()`: Pi validates params as JSON Schema first and the model sees pi-schema messages (`- limit: expected number, got string`). Don't restate those in the tool description. Semantic checks (query > 500 chars, `names` > 20, `includeName` not in results) run manually in `execute()` — `Type.Refine()` is not run on tool args.
+- Semantic failures return `{ isError: true, content, details }`, never `throw`: throwing drops `details`; returning keeps `details`/`structuredContent` for scripts. `includeName`-miss keeps `details.results` so the model retries with a valid hit without re-querying.
+- Coercion is Pi's job (single value → one-item array, `null` optional dropped — `names: "x"` arrives as `["x"]`). Only trim whitespace on `names`/`query` before use; report the trimmed form.
+- Ranked miss (`kind: "miss"`) text: `No skills matched "<query>". Try fewer or different terms, or call with {} to browse the catalog.` — then the usual `Searched:`/`Warnings:` lines. (Exact-mode misses keep did-you-mean; empty catalog keeps its own line; three miss shapes, no overlap.)
+- `include: "full"` read race: `SKILL.md` deleted/unreadable between scan and inline read → path row + warning entry, never an error. A good ranking must not fail on a bad inline read.
+
 ## Scoring (Phase 1)
 
 Local, deterministic, no embeddings, no network, no API cost — ~71 skills today, this is plenty. The whole scorer is ~40 lines; the golden set (acceptance check 12) guards every tweak.
@@ -70,7 +78,7 @@ Near-miss suggest (exact-mode misses only): case-insensitive substring matches f
 ## Caching + discovery parity
 
 - Ancestor walk: for each project root kind (`.agents/skills`, `<agentDir>/skills` per current `searchRoots`), walk from `cwd` up to the git root (`git rev-parse --show-toplevel`; cwd-only fallback when git fails). Nearest-first, so first-wins matches Pi's documented collision rule ("Name collisions keep the first discovered skill"). Keep `loadSkillsFromDir` as the loader so frontmatter/gitignore/layout rules stay identical to startup.
-- Cache: module-level `Map` keyed by `path.resolve(cwd)` → `{ byName, searched, warnings, dirMtimes, gitRoot }`, capped at ~20 entries with oldest-first eviction (long-lived process × many `cwd`s = unbounded growth otherwise; resolve once so `..`/symlinked `cwd` variants don't fragment the cap). No file watchers (extension guidance forbids background resources from the factory). Each call stats the known skill dirs and rescans only on mtime change, otherwise `cacheHit: true`. `refresh: true` skips the mtime fast-path, rescans, refreshes the entry, and reports `cacheHit: false` — the escape hatch for coarse-mtime filesystems and same-mtime replacements. Memoize the `gitRoot` per entry — never shell `git rev-parse` on a cache hit. Clear on `session_shutdown` / `resources_discover` with `reason: "reload"` — both are verified lifecycle events, so this is the `/reload` invalidation with no new hook needed (if module state turns out not to survive rebind, the clear is merely belt-and-braces; confirm once, don't build around it).
+- Cache: module-level `Map` keyed by `path.resolve(cwd)` → `{ byName, searched, warnings, dirMtimes, gitRoot }`, capped at ~20 entries with oldest-first eviction (long-lived process × many `cwd`s = unbounded growth otherwise; resolve once so `..`/symlinked `cwd` variants don't fragment the cap). No file watchers (extension guidance forbids background resources from the factory). Fingerprint per root = sorted entry names + max mtime over its `SKILL.md` files — dir mtime alone misses in-place content/description edits (only entry add/remove/rename bumps it), so a description rewrite would otherwise serve stale scores forever. Rescan when either changes (~2 stats per skill; trivial at current scale), otherwise `cacheHit: true`. Unreadable (`EACCES`) roots land in `warnings` and are excluded from the hit decision (re-stat'ed every call, never cached as clean). `refresh: true` skips the mtime fast-path and doesn't join a pre-refresh in-flight scan — concurrent `refresh` calls on the same key still singleflight together — rescans, refreshes the entry, and reports `cacheHit: false`. Memoize the `gitRoot` per entry — never shell `git rev-parse` on a cache hit. Clear on `session_shutdown` / `resources_discover` with `reason: "reload"` — both are verified lifecycle events, so this is the `/reload` invalidation with no new hook needed (if module state turns out not to survive rebind, the clear is merely belt-and-braces; confirm once, don't build around it).
 - Two-tier split (additive): global roots (`~/.agents/skills`, agent-dir skills) cached once in a shared entry; per-cwd entries hold only project roots plus the merged view. A single per-cwd entry re-parses identical global dirs for every new `cwd` — N worktrees × global parse on cold start. `cacheHit` stays one boolean: true only if both tiers hit.
 - Singleflight rescans: `Map<key, Promise>` of in-progress rescans; concurrent calls with the same key await it instead of double-scanning (subagents fan out). Delete on settle so failures don't poison later calls.
 
@@ -121,7 +129,7 @@ Filtering happens in `formatSkillsForPrompt`, not the loader — `Skill.disableM
 9. Shadowed duplicate + malformed `SKILL.md` → loader diagnostics surface verbatim in `details.warnings` with paths; cross-root shadow tracked with kept/shadowed paths; offending skills absent from ranked results.
 10. `disable-model-invocation` skill: omitted from `query` ranking and `{}` listing, but exact `names` resolves it with `modelInvocation: false`.
 11. 25 distinct `cwd`s then a repeat of the first → still correct (eviction exercised); `git rev-parse` failure → cwd-only fallback, still lists cwd-level skills.
-12. `discover-skills.queries.json` golden set (~10 query→expected pairs, checked in next to the extension) passes top-3 hit rate 100%; rerun ad hoc after any scoring tweak — no committed runner, the scorer stays dependency-free.
+12. `discover-skills.queries.json` golden set (~10 query→expected pairs, checked in next to the extension) passes top-3 hit rate 100%; rerun ad hoc after any scoring tweak — no committed runner, the scorer stays dependency-free. Row shape: `{ "query": "...", "expect": "<skill-name>" }` — `expect` must land in the top 3.
 13. `refresh: true` → `cacheHit: false` and surfaces a skill added within the same mtime-granularity window.
 14. 10× parallel identical calls on a cold cache → one disk scan (count loader invocations in test); all ten return identical results.
 15. `query: "how to"` / `"...!"` → list mode with the no-searchable-terms note; 600-char query → validation error stating the length; `includeName` outside results → validation error naming the valid hits.
@@ -138,10 +146,11 @@ Filtering happens in `formatSkillsForPrompt`, not the loader — `Skill.disableM
 ## Open questions
 
 1. Settings/package-resolved skill paths: is there a runtime accessor for the merged skill dirs (incl. `resources_discover` contributions), or does parity stop at the ancestor walk? If none, the ancestor walk plus the four current roots is the documented scope.
-2. `cacheHit` is one boolean across two tiers — enough, or should `details` carry per-tier `{ project, global }` for debugging stale-global vs stale-project? One bit keeps the contract small; two bits diagnose faster. (Decided alongside: `full` keeps the caller's `limit`, still an open 8 KB-cap question only.)
+2. `cacheHit` is one boolean across two tiers — enough, or should `details` carry per-tier `{ project, global }` for debugging stale-global vs stale-project? One bit keeps the contract small; two bits diagnose faster. (Decided: `full` keeps the caller's `limit`.)
 3. Does the golden set actually need the context boost, or does token scoring already cover it? Don't build step 4 on intuition.
 4. Does `loadSkillsFromDir` pre-filter `disable-model-invocation` skills, or only flag them? The §policy above assumes flag-only — one console-log at build time settles it; if the loader already drops them, exact-`names` resolution needs its own bypass read.
 5. Cache-bypass naming: `refresh` vs Pi core conventions — check existing core tools for a bypass-param name before finalizing so the affordance reads idiomatic.
+6. Do error results (`isError: true`) surface `details` in the TUI, or only `content`? Docs guarantee `details` survive for scripts — if the TUI hides them on error, the `includeName`-miss retry value is visible only via `content`. Confirm once during build step 1.
 
 ## Non-goals
 
