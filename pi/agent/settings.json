@@ -58,7 +58,7 @@
       ]
     },
     "npm:@quintinshaw/pi-dynamic-workflows",
-    "npm:@agimon-ai/po-team"
+    "npm:@williamcr01/pi-subagents"
   ],
   "quietStartup": true,
   "shellCommandPrefix": "[ -f \"$HOME/.lzshrc\" ] && source \"$HOME/.lzshrc\"",
