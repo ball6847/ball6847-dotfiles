@@ -3,16 +3,10 @@
     "meta": {
       "modelOverrides": {
         "muse-ember-1.0": {
-          "input": [
-            "text",
-            "image"
-          ]
+          "input": ["text", "image"]
         },
         "muse-ember-1.1": {
-          "input": [
-            "text",
-            "image"
-          ]
+          "input": ["text", "image"]
         }
       }
     },
@@ -20,7 +14,7 @@
       "name": "Vora Compute",
       "api": "openai-completions",
       "baseUrl": "https://api.voracompute.com/v1",
-      "apiKey": "$VORA_API_KEY",
+      "apiKey": "!zsh -c '. ~/.lzshrc; echo $VORA_API_KEY'",
       "authHeader": true,
       "compat": {
         "sendSessionAffinityHeaders": true
@@ -32,10 +26,7 @@
           "contextWindow": 1000000,
           "maxTokens": 32768,
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "cost": {
             "input": 0,
             "output": 0,
@@ -54,10 +45,7 @@
           "contextWindow": 1048576,
           "maxTokens": 32768,
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "thinkingLevelMap": {
             "low": "low",
             "medium": "medium",
@@ -74,7 +62,7 @@
       "name": "Agnes AI",
       "api": "openai-completions",
       "baseUrl": "https://apihub.agnes-ai.com/v1",
-      "apiKey": "$AGNES_API_KEY",
+      "apiKey": "!zsh -c '. ~/.lzshrc; echo $AGNES_API_KEY'",
       "authHeader": true,
       "headers": {
         "Content-Type": "application/json"
@@ -93,10 +81,7 @@
           "contextWindow": 524288,
           "maxTokens": 65536,
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "cost": {
             "input": 0,
             "output": 0,
@@ -145,7 +130,37 @@
       },
       "baseUrl": "https://api.stepfun.ai/step_plan/v1",
       "api": "openai-completions",
-      "apiKey": "$STEPFUN_API_KEY"
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "input": ["text", "image"],
+          "reasoning": true,
+          "name": "DeepSeek V4.1 Flash",
+          "contextWindow": 1000000,
+          "maxTokens": 384000,
+          "cost": {
+            "input": 0.14898,
+            "output": 0.59591,
+            "cacheRead": 0.0029796,
+            "cacheWrite": 0
+          }
+        },
+        {
+          "id": "step-5",
+          "contextWindow": 1024000,
+          "maxTokens": 128000,
+          "input": ["text", "image"],
+          "reasoning": true,
+          "name": "Step 5",
+          "cost": {
+            "input": 1.05043,
+            "output": 3.00124,
+            "cacheRead": 0.10504,
+            "cacheWrite": 0
+          }
+        }
+      ],
+      "apiKey": "!zsh -c '. ~/.lzshrc; echo $STEPFUN_API_KEY'"
     },
     "zenmux": {
       "modelOverrides": {
@@ -162,16 +177,13 @@
           }
         },
         "tencent/hy4-flash": {
-          "input": [
-            "text",
-            "image"
-          ]
+          "input": ["text", "image"]
         }
       }
     },
     "inco-ai": {
       "api": "openai-completions",
-      "apiKey": "$INCO_API_KEY",
+      "apiKey": "!zsh -c '. ~/.lzshrc; echo $INCO_API_KEY'",
       "baseUrl": "https://api.inco.ai/v1",
       "compat": {
         "sendSessionAffinityHeaders": true
@@ -188,10 +200,7 @@
             "cacheRead": 0.3,
             "cacheWrite": 0
           },
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -212,10 +221,7 @@
             "cacheRead": 0.03,
             "cacheWrite": 0
           },
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -236,10 +242,7 @@
             "cacheRead": 0.006,
             "cacheWrite": 0
           },
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -260,10 +263,7 @@
             "cacheRead": 0.6,
             "cacheWrite": 0
           },
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -284,10 +284,7 @@
             "cacheRead": 0.012,
             "cacheWrite": 0
           },
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -308,10 +305,7 @@
             "cacheRead": 0.26,
             "cacheWrite": 0
           },
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -332,10 +326,7 @@
             "cacheRead": 0.52,
             "cacheWrite": 0
           },
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -356,10 +347,7 @@
             "cacheRead": 0.06,
             "cacheWrite": 0
           },
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -380,10 +368,7 @@
             "cacheRead": 0.06,
             "cacheWrite": 0
           },
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -404,10 +389,7 @@
             "cacheRead": 0.12,
             "cacheWrite": 0
           },
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -422,7 +404,7 @@
     "lemonade": {
       "api": "openai-completions",
       "baseUrl": "http://desktop-768jptn:8001/v1",
-      "apiKey": "$LLAMA_API_KEY",
+      "apiKey": "!zsh -c '. ~/.lzshrc; echo $LLAMA_API_KEY'",
       "compat": {
         "supportsDeveloperRole": true,
         "supportsReasoningEffort": true,
@@ -433,10 +415,7 @@
       "models": [
         {
           "id": "Muse-Glimmer-1.5-30B-IQ3_M",
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "reasoning": true,
           "thinkingLevelMap": {
             "low": "low",
@@ -497,15 +476,12 @@
     "ant-ling": {
       "api": "openai-completions",
       "baseUrl": "https://api.ant-ling.com/v1",
-      "apiKey": "$ANT_API_KEY",
+      "apiKey": "!zsh -c '. ~/.lzshrc; echo $ANT_API_KEY'",
       "models": [
         {
           "id": "Ling-3.2-flash",
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 1048576,
           "thinkingLevelMap": {
             "off": "off",
@@ -520,7 +496,7 @@
     "strata": {
       "name": "strata",
       "api": "openai-completions",
-      "apiKey": "$LLAMA_API_KEY",
+      "apiKey": "!zsh -c '. ~/.lzshrc; echo $LLAMA_API_KEY'",
       "baseUrl": "http://desktop-768jptn:8080/v1",
       "compat": {
         "sendSessionAffinityHeaders": true
@@ -528,10 +504,7 @@
       "models": [
         {
           "id": "qwen4-35b-a3b-compact",
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 131072,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -546,10 +519,7 @@
         },
         {
           "id": "glimmer-gsq-rco-iq3_s",
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 131072,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -577,10 +547,7 @@
           "id": "tencent/hy4.1-flash",
           "name": "Tencent: Hy4.1 flash",
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 1048576,
           "maxTokens": 65536,
           "cost": {
