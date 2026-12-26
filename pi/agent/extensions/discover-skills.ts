@@ -48,6 +48,13 @@ interface DiscoveredSkill {
 type SearchRoot = { dir: string; scope: "project" | "global" };
 type Kind = "exact" | "ranked" | "list" | "miss";
 
+const MAX_QUERY_CHARS = 500;
+const MAX_EXACT_NAMES = 20;
+const MAX_RANKED_RESULTS = 20;
+const MAX_CACHED_SCANS = 20;
+const MAX_DESCRIPTION_CHARS = 160;
+const MAX_INLINE_SKILL_BYTES = 8192;
+
 const STOPWORDS = new Set([
 	"a",
 	"an",
@@ -92,28 +99,28 @@ function findWalkStop(cwd: string): string {
 	}
 }
 
-// Core parity (dist/core/package-manager.js collectAncestorAgentsSkillDirs +
-// findGitRepoRoot): name collisions keep the first discovered skill, so this
-// served-root order is first-wins; and the .agents ancestor walk stops after
-// the first ancestor containing .git (file or dir), otherwise it continues to
-// the filesystem root. cwd <CONFIG_DIR_NAME>/skills stays cwd-only.
+// Pi core defines this parity in collectAncestorAgentsSkillDirs and
+// findGitRepoRoot in dist/core/package-manager.js. Name collisions keep the
+// first skill, so root order is first-wins here too. The .agents walk stops
+// after the first ancestor with .git, or at the filesystem root. The cwd
+// CONFIG_DIR_NAME skills root stays cwd-only.
 function buildRoots(cwd: string, knownWalkStop?: string): { roots: SearchRoot[]; walkStop: string } {
 	const walkStop = knownWalkStop ?? findWalkStop(cwd);
 	const homeAgents = join(homedir(), ".agents", "skills");
-	const samePath = (a: string, b: string) => resolve(a) === resolve(b) || realPath(a) === realPath(b);
+	const sameResolvedPath = (a: string, b: string) => resolve(a) === resolve(b) || realPath(a) === realPath(b);
 	const roots: SearchRoot[] = [];
-	const pushAgents = (dir: string, scope: "project" | "global") => {
+	const pushAgentsRoot = (dir: string, scope: "project" | "global") => {
 		const candidate = join(dir, ".agents", "skills");
 		// Core serves ~/.agents/skills once, as the global root.
-		if (scope === "project" && samePath(candidate, homeAgents)) return;
+		if (scope === "project" && sameResolvedPath(candidate, homeAgents)) return;
 		roots.push({ dir: candidate, scope });
 	};
-	pushAgents(cwd, "project");
+	pushAgentsRoot(cwd, "project");
 	roots.push({ dir: join(cwd, CONFIG_DIR_NAME, "skills"), scope: "project" });
 	if (resolve(cwd) !== walkStop) {
 		let dir = dirname(resolve(cwd));
 		while (true) {
-			pushAgents(dir, "project");
+			pushAgentsRoot(dir, "project");
 			if (dir === walkStop) break;
 			const parent = dirname(dir);
 			if (parent === dir) break;
@@ -138,13 +145,13 @@ function walkChanged(cwd: string, memoizedStop: string): boolean {
 
 const IGNORE_FILE_NAMES = new Set([".gitignore", ".ignore", ".fdignore"]);
 
-function fingerprintRoot(rootDir: string): { fp: string; unreadable: boolean } {
-	if (!existsSync(rootDir)) return { fp: "absent", unreadable: false };
+function fingerprintRoot(rootDir: string): { fingerprint: string; unreadable: boolean } {
+	if (!existsSync(rootDir)) return { fingerprint: "absent", unreadable: false };
 	let rootEntries: string[];
 	try {
 		rootEntries = readdirSync(rootDir).sort();
 	} catch {
-		return { fp: "unreadable", unreadable: true };
+		return { fingerprint: "unreadable", unreadable: true };
 	}
 	const files: [string, number][] = [];
 	let unreadable = false;
@@ -189,7 +196,7 @@ function fingerprintRoot(rootDir: string): { fp: string; unreadable: boolean } {
 	};
 	walk(rootDir, true);
 	files.sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]);
-	return { fp: JSON.stringify({ entries: rootEntries, files }), unreadable };
+	return { fingerprint: JSON.stringify({ entries: rootEntries, files }), unreadable };
 }
 
 interface ScanEntry {
@@ -222,7 +229,9 @@ function sortWarnings(warnings: ResourceDiagnostic[]): ResourceDiagnostic[] {
 	);
 }
 
-function serveView(entry: ScanEntry, trusted: boolean) {
+type ScanView = Pick<ScanEntry, "byName" | "searched" | "missing" | "warnings">;
+
+function applyTrustFilter(entry: ScanEntry, trusted: boolean): ScanView {
 	if (trusted) return entry;
 	const projectRoots = entry.roots.filter((r) => r.scope === "project").map((r) => r.dir);
 	const underProject = (p?: string) =>
@@ -235,28 +244,39 @@ function serveView(entry: ScanEntry, trusted: boolean) {
 	};
 }
 
+function cacheEntryStillValid(entry: ScanEntry, cwd: string): boolean {
+	if (entry.unreadable.size > 0 || walkChanged(cwd, entry.walkStop)) return false;
+	const { roots } = buildRoots(cwd, entry.walkStop);
+	const rootsUnchanged =
+		roots.length === entry.roots.length &&
+		roots.every((root, i) => root.dir === entry.roots[i].dir && root.scope === entry.roots[i].scope);
+	if (!rootsUnchanged) return false;
+	return roots.every((root) => {
+		const current = fingerprintRoot(root.dir);
+		return !current.unreadable && current.fingerprint === entry.fingerprints.get(root.dir);
+	});
+}
+
+function rememberScan(key: string, seq: number, entry: ScanEntry) {
+	if (latestScanSeq.get(key) !== seq) return;
+	skillCache.delete(key);
+	while (skillCache.size >= MAX_CACHED_SCANS) {
+		const oldest = skillCache.keys().next().value;
+		if (oldest === undefined) break;
+		skillCache.delete(oldest);
+	}
+	skillCache.set(key, entry);
+}
+
 async function getScan(
 	cwd: string,
 	refresh: boolean,
 ): Promise<{ entry: ScanEntry; cacheHit: boolean }> {
 	const key = canonicalCwd(cwd);
 	if (!refresh) {
-		const entry = skillCache.get(key);
-		if (entry && entry.unreadable.size === 0 && !walkChanged(cwd, entry.walkStop)) {
-			const { roots } = buildRoots(cwd, entry.walkStop);
-			let hit =
-				roots.length === entry.roots.length &&
-				roots.every((root, i) => root.dir === entry.roots[i].dir && root.scope === entry.roots[i].scope);
-			if (hit) {
-				for (const root of roots) {
-					const current = fingerprintRoot(root.dir);
-					if (current.unreadable || current.fp !== entry.fingerprints.get(root.dir)) {
-						hit = false;
-						break;
-					}
-				}
-			}
-			if (hit) return { entry, cacheHit: true };
+		const cachedEntry = skillCache.get(key);
+		if (cachedEntry && cacheEntryStillValid(cachedEntry, cwd)) {
+			return { entry: cachedEntry, cacheHit: true };
 		}
 	}
 	const existing = inflight.get(key);
@@ -265,25 +285,24 @@ async function getScan(
 	}
 	const seq = (latestScanSeq.get(key) ?? 0) + 1;
 	latestScanSeq.set(key, seq);
-	const promise = (async (): Promise<ScanEntry> => {
-		// Yield once so concurrent same-key callers join this scan.
-		await Promise.resolve();
-		const { roots, walkStop } = buildRoots(cwd);
-		const scanned = searchSkills(roots);
-		const entry: ScanEntry = { ...scanned, walkStop, roots };
-		if (latestScanSeq.get(key) === seq) {
-			if (skillCache.has(key)) skillCache.delete(key);
-			else
-				while (skillCache.size >= 20) {
-					const oldest = skillCache.keys().next().value;
-					if (oldest === undefined) break;
-					skillCache.delete(oldest);
-				}
-			skillCache.set(key, entry);
-		}
-		return entry;
-	})();
+	let resolveScan!: (entry: ScanEntry) => void;
+	let rejectScan!: (error: unknown) => void;
+	const promise = new Promise<ScanEntry>((resolve, reject) => {
+		resolveScan = resolve;
+		rejectScan = reject;
+	});
 	inflight.set(key, { promise, refresh });
+	Promise.resolve().then(() => {
+		try {
+			const { roots, walkStop } = buildRoots(cwd);
+			const scanned = searchSkills(roots);
+			const entry: ScanEntry = { ...scanned, walkStop, roots };
+			rememberScan(key, seq, entry);
+			resolveScan(entry);
+		} catch (error) {
+			rejectScan(error);
+		}
+	});
 	const cleanup = () => {
 		if (inflight.get(key)?.promise === promise) inflight.delete(key);
 	};
@@ -299,10 +318,10 @@ function realPath(filePath: string): string {
 	}
 }
 
-// loadSkillsFromDir is Pi's own loader. Frontmatter, gitignore, and layout
-// rules match startup discovery. Its diagnostics are forwarded verbatim; the
-// loader swallows root readdir failures, so the wrapper probes the root
-// itself to synthesise a warning for unreadable roots.
+// Pi's loadSkillsFromDir matches startup discovery for frontmatter, gitignore,
+// and layout rules. The loader swallows root readdir failures with an empty
+// catch. This wrapper probes the root and adds a warning for unreadable roots.
+// Diagnostics from the loader pass through unchanged.
 function loadRoot(root: SearchRoot): { skills: Skill[]; diagnostics: ResourceDiagnostic[] } {
 	if (!existsSync(root.dir)) return { skills: [], diagnostics: [] };
 	try {
@@ -333,10 +352,10 @@ function searchSkills(roots: SearchRoot[]): {
 	const warnings: ResourceDiagnostic[] = [];
 	const fingerprints = new Map<string, string>();
 	const unreadable = new Set<string>();
-	const seenRealPaths = new Set<string>();
+	const loadedSkillRealPaths = new Set<string>();
 	for (const root of roots) {
 		const fingerprint = fingerprintRoot(root.dir);
-		fingerprints.set(root.dir, fingerprint.fp);
+		fingerprints.set(root.dir, fingerprint.fingerprint);
 		if (fingerprint.unreadable) unreadable.add(root.dir);
 		if (!existsSync(root.dir)) {
 			missing.push(root.dir);
@@ -347,9 +366,8 @@ function searchSkills(roots: SearchRoot[]): {
 		warnings.push(...diagnostics);
 		for (const skill of skills) {
 			const skillRealPath = realPath(skill.filePath);
-			// Same file reached again via an aliased/symlinked root: skip silently.
-			if (seenRealPaths.has(skillRealPath)) continue;
-			seenRealPaths.add(skillRealPath);
+			if (loadedSkillRealPaths.has(skillRealPath)) continue;
+			loadedSkillRealPaths.add(skillRealPath);
 			const kept = byName.get(skill.name);
 			if (!kept) {
 				byName.set(skill.name, { skill, scope: root.scope });
@@ -411,9 +429,11 @@ function scoreSkill(
 	return { score, why: why.slice(0, 5) };
 }
 
-function collapseDescription(description: string): string {
+function shortenDescription(description: string): string {
 	const collapsed = description.replace(/\s+/g, " ").trim();
-	return collapsed.length > 160 ? `${collapsed.slice(0, 157)}...` : collapsed;
+	return collapsed.length > MAX_DESCRIPTION_CHARS
+		? `${collapsed.slice(0, MAX_DESCRIPTION_CHARS - "...".length)}...`
+		: collapsed;
 }
 
 function exactResult(
@@ -494,7 +514,7 @@ function exactTextLine(result: DiscoveredSkill, suggestions: string[] = []): str
 		: line;
 }
 
-function details(
+function buildDetails(
 	kind: Kind,
 	results: DiscoveredSkill[],
 	searched: string[],
@@ -508,7 +528,7 @@ function errorResult(kind: Kind, message: string) {
 	return {
 		isError: true,
 		content: [{ type: "text" as const, text: message }],
-		details: details(kind, [], []),
+		details: buildDetails(kind, [], []),
 	};
 }
 
@@ -530,32 +550,31 @@ export default function discoverSkills(pi: ExtensionAPI) {
 		parameters: DiscoverSkillsParams,
 
 		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
-
 			const query = params.query?.trim() ?? "";
 			const names = (params.names ?? []).map((name) => name.trim());
 			const queryTokens = tokenizeQuery(query);
-			const searchable = queryTokens.length > 0;
-			const wouldBeKind: Kind = searchable ? "ranked" : names.length > 0 ? "exact" : "list";
+			const hasQueryTokens = queryTokens.length > 0;
+			const errorKind: Kind = hasQueryTokens ? "ranked" : names.length > 0 ? "exact" : "list";
 
-			if (query.length > 500) {
+			if (query.length > MAX_QUERY_CHARS) {
 				return errorResult(
-					wouldBeKind,
-					`query is too long: ${query.length} chars (max 500). Shorten the query and try again.`,
+					errorKind,
+					`query is too long: ${query.length} chars (max ${MAX_QUERY_CHARS}). Shorten the query and try again.`,
 				);
 			}
-			if (names.length > 20) {
+			if (names.length > MAX_EXACT_NAMES) {
 				return errorResult(
-					wouldBeKind,
-					`names has ${names.length} entries (max 20). Reduce the list and try again.`,
+					errorKind,
+					`names has ${names.length} entries (max ${MAX_EXACT_NAMES}). Reduce the list and try again.`,
 				);
 			}
 
 			const trusted =
 				typeof ctx.isProjectTrusted === "function" ? ctx.isProjectTrusted() : true;
 			const { entry: scanEntry, cacheHit } = await getScan(ctx.cwd, params.refresh === true);
-			const { byName, searched, missing, warnings } = serveView(scanEntry, trusted);
+			const { byName, searched, missing, warnings } = applyTrustFilter(scanEntry, trusted);
 
-			if (!searchable && names.length === 0) {
+			if (!hasQueryTokens && names.length === 0) {
 				const results: DiscoveredSkill[] = [];
 				const lines: string[] = [];
 				if (params.query !== undefined) {
@@ -571,7 +590,7 @@ export default function discoverSkills(pi: ExtensionAPI) {
 						scope,
 						description: skill.description,
 					});
-					lines.push(`${skill.name} (${scope}) — ${collapseDescription(skill.description)}`);
+					lines.push(`${skill.name} (${scope}) — ${shortenDescription(skill.description)}`);
 				}
 				if (results.length === 0) {
 					lines.push(
@@ -581,7 +600,7 @@ export default function discoverSkills(pi: ExtensionAPI) {
 				lines.push(...trailingLines(searched, missing, warnings));
 				return {
 					content: [{ type: "text" as const, text: lines.join("\n") }],
-					details: details("list", results, searched, warnings, cacheHit),
+					details: buildDetails("list", results, searched, warnings, cacheHit),
 				};
 			}
 
@@ -594,12 +613,12 @@ export default function discoverSkills(pi: ExtensionAPI) {
 				lines.push(exactTextLine(result, result.found ? [] : nearMisses(name, byName)));
 			}
 
-			if (searchable) {
-				const limit = Math.min(20, Math.max(1, params.limit ?? 5));
-				const listed = new Set(names);
+			if (hasQueryTokens) {
+				const limit = Math.min(MAX_RANKED_RESULTS, Math.max(1, params.limit ?? 5));
+				const exactNames = new Set(names);
 				const ranked: DiscoveredSkill[] = [];
 				for (const { skill, scope } of byName.values()) {
-					if (skill.disableModelInvocation || listed.has(skill.name)) continue;
+					if (skill.disableModelInvocation || exactNames.has(skill.name)) continue;
 					const { score, why } = scoreSkill(skill, queryTokens);
 					if (score === 0) continue;
 					ranked.push({
@@ -622,12 +641,12 @@ export default function discoverSkills(pi: ExtensionAPI) {
 				for (const [index, hit] of ranked.slice(0, limit).entries()) {
 					results.push(hit);
 					lines.push(
-						`${index + 1}. ${hit.name} (${hit.scope}, score ${hit.score}) — ${collapseDescription(hit.description ?? "")} [matched: ${(hit.why ?? []).join(", ")}] -> ${hit.path}`,
+						`${index + 1}. ${hit.name} (${hit.scope}, score ${hit.score}) — ${shortenDescription(hit.description ?? "")} [matched: ${(hit.why ?? []).join(", ")}] -> ${hit.path}`,
 					);
 				}
 			}
 
-			const kind: Kind = searchable ? (results.length === 0 ? "miss" : "ranked") : "exact";
+			const kind: Kind = hasQueryTokens ? (results.length === 0 ? "miss" : "ranked") : "exact";
 			if (kind === "miss") {
 				lines.push(
 					`No skills matched "${query}". Try fewer or different terms, or call with {} to browse the catalog.`,
@@ -635,13 +654,13 @@ export default function discoverSkills(pi: ExtensionAPI) {
 			}
 			let callWarnings = warnings;
 			if (params.include === "full") {
-				const first = results.find((result) => result.found && result.path);
-				if (first?.path) {
+				const firstFound = results.find((result) => result.found && result.path);
+				if (firstFound?.path) {
 					try {
-						const body = readFileSync(first.path);
+						const body = readFileSync(firstFound.path);
 						lines.push(
-							body.length > 8192
-								? `${body.subarray(0, 8192).toString("utf-8")}\n…[truncated, read ${first.path} for rest]`
+							body.length > MAX_INLINE_SKILL_BYTES
+								? `${body.subarray(0, MAX_INLINE_SKILL_BYTES).toString("utf-8")}\n…[truncated, read ${firstFound.path} for rest]`
 								: body.toString("utf-8"),
 						);
 					} catch (error) {
@@ -649,7 +668,7 @@ export default function discoverSkills(pi: ExtensionAPI) {
 							error instanceof Error ? error.message : "failed to read skill file";
 						callWarnings = sortWarnings([
 							...warnings,
-							{ type: "warning", message, path: first.path },
+							{ type: "warning", message, path: firstFound.path },
 						]);
 					}
 				}
@@ -658,7 +677,7 @@ export default function discoverSkills(pi: ExtensionAPI) {
 
 			return {
 				content: [{ type: "text", text: lines.join("\n") }],
-				details: details(kind, results, searched, callWarnings, cacheHit),
+				details: buildDetails(kind, results, searched, callWarnings, cacheHit),
 			};
 		},
 	});
