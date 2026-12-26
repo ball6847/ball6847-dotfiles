@@ -72,6 +72,35 @@ class InstallerTest(unittest.TestCase):
         self.assert_bashrc_points_at_repo()
         self.assertTrue((self.home / ".dotfiles_old" / "bashrc").exists())
 
+    def test_render_task_renders_repo_path(self):
+        (self.repo / "bin").mkdir()
+        (self.repo / "bin" / "openbot.desktop").write_text(
+            "Exec=$repo/bin/openbot.sh %U\n"
+        )
+        spec = install.LinkSpec(
+            source="bin/openbot.desktop",
+            target=".local/share/applications/openbot-sh.desktop",
+            render=True,
+        )
+        ctx = install.InstallContext(
+            repo=self.repo,
+            home=self.home,
+            profile=self.profile,
+            manifest=install.Manifest([spec]),
+            linker=self.linker,
+            backup=self.backup,
+            reporter=self.reporter,
+            fs=self.fs,
+        )
+        report = install.Installer(ctx, [install.LinkTask(spec)]).run()
+        target = self.home / ".local/share/applications/openbot-sh.desktop"
+        self.assertTrue(report.ok)
+        self.assertFalse(target.is_symlink())
+        self.assertIn(str(self.repo) + "/bin/openbot.sh", target.read_text())
+        second = install.Installer(ctx, [install.LinkTask(spec)]).run()
+        self.assertTrue(second.ok)
+        self.assertIn(str(self.repo) + "/bin/openbot.sh", target.read_text())
+
     def test_missing_source_is_skipped(self):
         self.ctx = install.InstallContext(
             repo=self.repo,

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OpenBot (wrapper)
+Comment=A local-first multi-agent desktop workspace.
+Exec=$repo/bin/openbot.sh %U
+Icon=openbot
+Terminal=false
+StartupNotify=true
+Categories=Development;
+StartupWMClass=openbot

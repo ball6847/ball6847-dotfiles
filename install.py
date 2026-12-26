@@ -1,5 +1,3 @@
-"""Cross-platform dotfiles installer for Linux, macOS and Windows."""
-
 from __future__ import annotations
 
 import argparse
@@ -12,11 +10,11 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
+from string import Template
 from typing import Sequence
 
 PYTHON_MIN = (3, 9)
-
-# --- value objects -----------------------------------------------------------
+PRIVILEGE_WINERROR = 1314
 
 
 class LinkStatus(Enum):
@@ -32,6 +30,7 @@ class LinkSpec:
     target: str = ""
     platforms: tuple = ()
     in_home: bool = False
+    render: bool = False
 
     def applies_to(self, platform: str) -> bool:
         return not self.platforms or platform in self.platforms
@@ -100,9 +99,6 @@ class InstallReport:
         return "{} step(s) done, {} failed".format(self.ran, self.failed)
 
 
-# --- filesystem --------------------------------------------------------------
-
-
 def is_link(path: Path) -> bool:
     if path.is_symlink():
         return True
@@ -113,7 +109,7 @@ def is_link(path: Path) -> bool:
 def is_privilege_error(exc: OSError) -> bool:
     if isinstance(exc, PermissionError):
         return True
-    return getattr(exc, "winerror", None) == 1314
+    return getattr(exc, "winerror", None) == PRIVILEGE_WINERROR
 
 
 def _env_path(name: str, fallback: Path) -> Path:
@@ -205,9 +201,6 @@ class FileSystem:
         return skipped
 
 
-# --- link strategies ---------------------------------------------------------
-
-
 class Linker(ABC):
     name = "linker"
 
@@ -255,17 +248,21 @@ class WindowsLinker(Linker):
             try:
                 self.fs.junction(source, target)
             except OSError:
-                result = self.fallback.link(spec, source, target)
-                return LinkResult(result.status, result.message + " (junction failed)", spec)
+                return self._link_with_fallback(spec, source, target, "junction failed")
             return LinkResult(LinkStatus.CREATED, "{} -> {} (junction)".format(target, source), spec)
         try:
             self.fs.symlink(source, target)
         except OSError as exc:
             if is_privilege_error(exc):
-                result = self.fallback.link(spec, source, target)
-                return LinkResult(result.status, result.message + " (no symlink privilege)", spec)
+                return self._link_with_fallback(spec, source, target, "no symlink privilege")
             raise
         return LinkResult(LinkStatus.CREATED, "{} -> {}".format(target, source), spec)
+
+    def _link_with_fallback(
+        self, spec: LinkSpec, source: Path, target: Path, reason: str
+    ) -> LinkResult:
+        result = self.fallback.link(spec, source, target)
+        return LinkResult(result.status, result.message + " ({})".format(reason), spec)
 
 
 class CopyLinker(Linker):
@@ -303,9 +300,6 @@ class LinkerFactory:
             except OSError:
                 return False
             return True
-
-
-# --- services ----------------------------------------------------------------
 
 
 class BackupManager:
@@ -366,9 +360,6 @@ class Manifest:
         return [spec for spec in self.variants if spec.app not in excluded]
 
 
-# --- tasks -------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class InstallContext:
     repo: Path
@@ -386,8 +377,8 @@ class InstallContext:
         return base / spec.source
 
     def resolve_target(self, spec: LinkSpec) -> Path:
-        raw = spec.target if spec.target else "." + spec.source
-        expanded = Path(os.path.expandvars(raw))
+        target_text = spec.target if spec.target else "." + spec.source
+        expanded = Path(os.path.expandvars(target_text))
         if expanded.is_absolute():
             return expanded
         return self.home / expanded
@@ -417,12 +408,34 @@ class LinkTask(InstallTask):
         target = ctx.resolve_target(self.spec)
         if not source.exists():
             return LinkResult(LinkStatus.SKIPPED, "source missing: {}".format(source), self.spec)
+        if self.spec.render:
+            return self._render(ctx, source, target)
         if ctx.linker.is_current(source, target):
             return LinkResult(LinkStatus.CURRENT, "already linked", self.spec)
+        self._backup(ctx, target)
+        return ctx.linker.link(self.spec, source, target)
+
+    def _backup(self, ctx: InstallContext, target: Path) -> None:
         destination = ctx.backup.backup(target)
         if destination:
             ctx.reporter.detail("backed up {} -> {}".format(target, destination))
-        return ctx.linker.link(self.spec, source, target)
+
+    def _render(self, ctx: InstallContext, source: Path, target: Path) -> LinkResult:
+        rendered = Template(source.read_text()).safe_substitute(
+            repo=str(ctx.repo), home=str(ctx.home)
+        )
+        if ctx.fs.dry_run:
+            return LinkResult(LinkStatus.CREATED, "render {} -> {}".format(source, target), self.spec)
+        if ctx.fs.exists(target) and not is_link(target):
+            try:
+                if target.read_text() == rendered:
+                    return LinkResult(LinkStatus.CURRENT, "already rendered", self.spec)
+            except OSError:
+                pass
+        self._backup(ctx, target)
+        ctx.fs.mkdir(target.parent)
+        target.write_text(rendered)
+        return LinkResult(LinkStatus.CREATED, "rendered {} -> {}".format(source, target), self.spec)
 
 
 class NestedLinkCleanupTask(InstallTask):
@@ -488,9 +501,6 @@ class VariantLinkTask(InstallTask):
         return ctx.linker.link(link_spec, source, target)
 
 
-# --- orchestration -----------------------------------------------------------
-
-
 class Installer:
     def __init__(self, ctx: InstallContext, tasks: Sequence[InstallTask]) -> None:
         self.ctx = ctx
@@ -519,9 +529,6 @@ class Installer:
         if result.spec is None:
             return result.message
         return "{}: {}".format(result.spec.source, result.message)
-
-
-# --- manifest ----------------------------------------------------------------
 
 
 def default_variants() -> list:
@@ -606,6 +613,14 @@ def default_specs() -> list:
     specs += [LinkSpec(source=path, platforms=("linux", "macos")) for path in unix_only]
     specs.append(LinkSpec(source="config/ghostty", platforms=("linux", "macos")))
     specs.append(LinkSpec(source="config/ghostty", target="$APPDATA/ghostty", platforms=("windows",)))
+    specs.append(
+        LinkSpec(
+            source="bin/openbot.desktop",
+            target=".local/share/applications/openbot-sh.desktop",
+            platforms=("linux",),
+            render=True,
+        )
+    )
     specs.append(LinkSpec(source=".agents/skills", target=".claude/skills", in_home=True))
     specs.append(LinkSpec(source=".agents/skills", target=".pi/agent/skills", in_home=True))
     specs.append(
@@ -627,9 +642,6 @@ def build_tasks(ctx: InstallContext, include_rio: bool = True) -> list:
     tasks.append(GitResetTask())
     tasks += [VariantLinkTask(spec) for spec in ctx.manifest.variants_for(excluded)]
     return tasks
-
-
-# --- entry point -------------------------------------------------------------
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -657,7 +669,7 @@ def main(argv: Sequence[str] = None) -> int:
     linker = factory.create(profile, fs, force_copy=args.copy_mode)
     manifest = Manifest(default_specs(), default_variants())
     backup = BackupManager(fs, home, home / ".dotfiles_old")
-    xdg = os.environ.get("XDG_CONFIG_HOME")
+    xdg_config_home_value = os.environ.get("XDG_CONFIG_HOME")
     ctx = InstallContext(
         repo=repo,
         home=home,
@@ -667,7 +679,7 @@ def main(argv: Sequence[str] = None) -> int:
         backup=backup,
         reporter=reporter,
         fs=fs,
-        xdg_config_home=Path(xdg) if xdg else None,
+        xdg_config_home=Path(xdg_config_home_value) if xdg_config_home_value else None,
     )
     reporter.info("dotfiles installer")
     reporter.info("repo: {}".format(repo))
