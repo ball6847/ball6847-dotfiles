@@ -120,16 +120,17 @@
       "models": []
     },
     "stepfun": {
+      "name": "StepFun",
+      "baseUrl": "https://api.stepfun.ai/step_plan/v1",
+      "api": "openai-completions",
+      "apiKey": "!zsh -c '. ~/.lzshrc; echo $STEPFUN_API_KEY'",
+      "authHeader": true,
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "compat": {
         "sendSessionAffinityHeaders": true
       },
-      "modelOverrides": {
-        "deepseek-v4.1-flash": {
-          "contextWindow": 1024000
-        }
-      },
-      "baseUrl": "https://api.stepfun.ai/step_plan/v1",
-      "api": "openai-completions",
       "models": [
         {
           "id": "deepseek-v4.1-flash",
@@ -159,8 +160,7 @@
             "cacheWrite": 0
           }
         }
-      ],
-      "apiKey": "!zsh -c '. ~/.lzshrc; echo $STEPFUN_API_KEY'"
+      ]
     },
     "zenmux": {
       "modelOverrides": {
