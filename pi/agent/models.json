@@ -162,6 +162,67 @@
         }
       ]
     },
+    "longcat": {
+      "name": "Longcat",
+      "baseUrl": "https://api.longcat.ai/openai/v1",
+      "api": "openai-completions",
+      "apiKey": "!zsh -c '. ~/.lzshrc; echo $LONGCAT_API_KEY'",
+      "compat": {
+        "sendSessionAffinityHeaders": true,
+        "thinkingFormat": "deepseek",
+        "supportsReasoningEffort": false
+      },
+      "models": [
+        {
+          "id": "LongCat-2.5",
+          "input": ["text", "image"],
+          "contextWindow": 1048576,
+          "maxTokens": 262144,
+          "name": "LongCat-2.5",
+          "reasoning": true,
+          "cost": {
+            "input": 0.3,
+            "output": 1.2,
+            "cacheRead": 0.006,
+            "cacheWrite": 0
+          }
+        },
+        {
+          "id": "LongCat-2.6-Flash-Preview",
+          "input": ["text", "image"],
+          "contextWindow": 1048576,
+          "maxTokens": 262144,
+          "name": "LongCat-2.6-Flash-Preview",
+          "reasoning": true
+        }
+      ]
+    },
+    "vastai-nemochonk": {
+      "name": "NemoChonk",
+      "baseUrl": "https://analog-susan-cosmetics-norm.trycloudflare.com/v1",
+      "api": "openai-completions",
+      "apiKey": "!zsh -c '. ~/.lzshrc; echo $LLAMA_API_KEY'",
+      "compat": {
+        "sendSessionAffinityHeaders": true
+      },
+      "models": [
+        {
+          "id": "NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_XXS",
+          "input": ["text", "image"],
+          "reasoning": true,
+          "contextWindow": 150000,
+          "thinkingLevelMap": {
+            "low": "low",
+            "high": "high",
+            "max": "max",
+            "xhigh": null,
+            "medium": null,
+            "minimal": null,
+            "off": null
+          }
+        }
+      ]
+    },
     "zenmux": {
       "modelOverrides": {
         "qwen/qwen3.8-flash": {
