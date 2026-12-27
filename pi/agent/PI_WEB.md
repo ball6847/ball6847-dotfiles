@@ -1,4 +1,5 @@
-# pi-web prompt
+## Subagent delegation (pi-web only)
 
-This prompt applies only inside pi-web sessions.
-Add pi-web-only instructions below this line.
+- Use the `Agent` tool for all subagent delegation.
+- Do NOT use `spawn_agent`, `check_subagents`, `send_to_subagent`, `cancel_subagent`, `run_workflow`, `workflow_control`, or `ask_vibe` for delegation.
+- If a task needs background/parallel work, launch multiple `Agent` calls with `run_in_background=true` instead.
