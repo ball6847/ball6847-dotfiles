@@ -53,7 +53,7 @@ const MAX_EXACT_NAMES = 20;
 const MAX_RANKED_RESULTS = 20;
 const MAX_CACHED_SCANS = 20;
 const MAX_DESCRIPTION_CHARS = 160;
-const MAX_INLINE_SKILL_BYTES = 8192;
+const MAX_INLINE_SKILL_BYTES = 65536;
 
 const STOPWORDS = new Set([
 	"a",
@@ -660,7 +660,7 @@ export default function discoverSkills(pi: ExtensionAPI) {
 						const body = readFileSync(firstFound.path);
 						lines.push(
 							body.length > MAX_INLINE_SKILL_BYTES
-								? `${body.subarray(0, MAX_INLINE_SKILL_BYTES).toString("utf-8")}\n…[truncated, read ${firstFound.path} for rest]`
+								? `…[not inlined: ${body.length} bytes — read ${firstFound.path} for the full skill]`
 								: body.toString("utf-8"),
 						);
 					} catch (error) {

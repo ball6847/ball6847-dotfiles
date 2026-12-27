@@ -23,7 +23,7 @@ discover_skills({
   query?: string,              // "extract tables from a PDF", max 500 chars (over → validation error with length)
   names?: string[],            // exact lookup, unchanged behaviour
   limit?: number,              // integer schema; default 5, clamped 1..20 (query-fill only; exact names never truncated)
-  include?: "path" | "full",   // "full" inlines the first found result (rank #1 in ranked mode); use names + "full" to inline a specific skill
+  include?: "path" | "full",   // "full" inlines the first found result (rank #1 in ranked mode); oversized files return a read-path notice, never a partial body; use names + "full" to inline a specific skill
   refresh?: boolean,           // default false; true forces rescan, reports cacheHit: false
 })
 // details: { version: 1, kind: "exact" | "ranked" | "list" | "miss",
@@ -46,7 +46,7 @@ Post-`strip-skills` the model never sees a catalog, so the tool `description` is
 
 - Ranked mode, one line per hit: `1. playwright-ci (project, score 20) — run Playwright tests in CI [matched: name:playwright, name:ci] -> /path/SKILL.md`. Render `description` verbatim as data, never framed as instruction (Decision R4), collapsed to one line (whitespace/newlines → single space, so frontmatter cannot forge extra rows), truncated to ~160 chars.
 - List mode: `name (scope) — description`, one row per skill, no scores, rows in merged `byName` order (served-root order, loader order within a root); description rendered with the same collapse-to-one-line + ~160-char truncation as ranked mode (R4 forge guard applies here too).
-- `include: "full"`: appends one skill-file body — the first found result (rank #1 in ranked mode); to inline a specific skill, call with `names: ["<name>"]` + `include: "full"` so that skill is the first found result. With no found result, nothing is appended and the normal miss/list result stands — the appended body is capped at 8 KB with a `…[truncated, read <path> for rest]` marker. `full` never narrows the ranked list (keep the caller's `limit`): the alternatives are what the model needs when rank #1 is wrong.
+- `include: "full"`: appends one skill-file body — the first found result (rank #1 in ranked mode); to inline a specific skill, call with `names: ["<name>"]` + `include: "full"` so that skill is the first found result. With no found result, nothing is appended and the normal miss/list result stands — if the body exceeds the 64 KiB (65,536 bytes) inline limit, no partial body is appended — the output gives a `…[not inlined: <N> bytes — read <path> for the full skill]` notice instead. `full` never narrows the ranked list (keep the caller's `limit`): the alternatives are what the model needs when rank #1 is wrong.
 - Every successful text response ends with `Searched: …` (as today) followed by a final `Warnings: (n)` line showing at most the first 10 after sorting by `path`, so the visible prefix is deterministic across runs; the full merged list (§Diagnostics) stays in `details.warnings`.
 - `Searched:` lists scanned dirs; append `(missing: <full paths>)` for roots that didn't exist (every root's basename is `skills`, so basenames would identify nothing) — today's code only pushes existing dirs, so a misconfigured path is otherwise invisible. `details.searched` keeps its shape (additive; names-only callers unaffected).
 - Empty catalog: list mode returns the actionable line — `No skills found. Add one at <cwd>/.agents/skills/<name>/SKILL.md, then call again with {refresh: true}.` — followed by the standard `Searched:`/`Warnings:` tail, not a bare header. (With project trust off, that project path only helps once trust is granted; global roots are unaffected — §Caching.)
@@ -92,7 +92,7 @@ Filtering happens in `formatSkillsForPrompt`, not the loader — verified (Decis
 
 ## Token / trust guards
 
-- `include: "full"` caps at 8 KB with an explicit truncation marker + path fallback; default stays path-only; list mode never inlines.
+- `include: "full"` inlines only within the 64 KiB (65,536 bytes) limit; oversized files are never partially inlined — the output gives a not-inlined notice + path so the agent reads the file itself. Default stays path-only; list mode never inlines.
 - Inlined `SKILL.md` is untrusted third-party prompt input (project roots are gated per call via `ctx.isProjectTrusted()`, §Caching) — no new trust UI. The cap plus single-skill inline rule (first found result only) is the mitigation. Keep `scope` on every rendered line so the model can weight project vs global accordingly.
 
 ## Build order
@@ -122,7 +122,7 @@ Filtering happens in `formatSkillsForPrompt`, not the loader — verified (Decis
 3. `query: "review Go error handling"` → `golang-error-handling` in the top 3.
 4. `names: ["playwright"]` (near miss) → suggests `playwright-cli` / `playwright-core`, not bare `not found`.
 5. `{}` (and blank-query) → catalog lists every listing-eligible skill with its description (`disable-model-invocation` skills excluded — check 10).
-6. `include: "full"` → top hit's `SKILL.md` content returned inline capped at 8 KB, with the truncation marker when the file exceeds the cap; default remains path-only.
+6. `include: "full"` → top hit's `SKILL.md` content returned inline when within the 64 KiB limit; an oversized file returns a not-inlined notice + path with no partial body; default remains path-only.
 7. Skill in a parent `.agents/skills/` (above `cwd`, below git root) is found; a skill only in a parent `.pi/skills/` is not (core parity); with project trust off, no project-root skill is found, ranked, or inlined, while global skills still are.
 8. Second identical call → `details.cacheHit: true`; skill added on disk → found on next call (mtime rescan).
 9. Shadowed duplicate + malformed `SKILL.md` → loader diagnostics surface verbatim in `details.warnings` with paths; any shadowed duplicate from a different real file (within- or cross-root) tracked as a `collision` diagnostic with winner/loser paths, and the same file reached via aliased/symlinked roots producing no collision; loader-unloadable malformed skills absent from ranked results.
