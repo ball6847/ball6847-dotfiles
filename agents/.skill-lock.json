@@ -478,6 +478,61 @@
       "skillFolderHash": "3bc6413be2091828fc56e637a69e9c189ab77d5b",
       "installedAt": "2026-12-17T17:00:28.506Z",
       "updatedAt": "2026-12-17T17:00:28.506Z"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "skillFolderHash": "68f00fb38023925e2797d637fe17a168fe2baf22",
+      "installedAt": "2026-12-27T17:08:24.858Z",
+      "updatedAt": "2026-12-27T17:08:24.858Z"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "skillFolderHash": "d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6",
+      "pluginName": "example-skills",
+      "installedAt": "2026-12-27T17:08:28.299Z",
+      "updatedAt": "2026-12-27T17:08:28.299Z"
+    },
+    "web-design-guidelines": {
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills.git",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "skillFolderHash": "8ff770c9b25b9fdb5a97503fc98d86b723813031",
+      "installedAt": "2026-12-27T17:08:31.353Z",
+      "updatedAt": "2026-12-27T17:08:31.353Z"
+    },
+    "animate-ui": {
+      "source": "imskyleen/animate-ui",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/imskyleen/animate-ui.git",
+      "skillPath": "skills/animate-ui/SKILL.md",
+      "skillFolderHash": "93d6352e1ba93eb87ff895739e4ce6eaf6a76ad5",
+      "installedAt": "2026-12-27T17:26:45.133Z",
+      "updatedAt": "2026-12-27T17:26:45.133Z"
+    },
+    "emil-design-eng": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "skillFolderHash": "47682fd05b9e27c56b19a6093bb25cefcb01b4b6",
+      "installedAt": "2026-12-27T17:26:48.538Z",
+      "updatedAt": "2026-12-27T17:26:48.538Z"
+    },
+    "animate": {
+      "source": "motiondivision/ai-kit",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/motiondivision/ai-kit.git",
+      "skillPath": "skills/animate/SKILL.md",
+      "skillFolderHash": "3833aef023975557c629a5cc82339d406b5bd3dc",
+      "installedAt": "2026-12-27T17:27:05.552Z",
+      "updatedAt": "2026-12-27T17:27:05.552Z"
     }
   },
   "dismissed": {
