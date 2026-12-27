@@ -585,6 +585,7 @@ def default_specs() -> list:
         "pi/agent/extensions",
         "pi/agent/pstack",
         "pi/agent/APPEND_SYSTEM.md",
+        "pi/agent/PI_WEB.md",
         "pi/agent/keybindings.json",
         "pi/agent/mcode-token.mjs",
         "prime/agent/settings.json",
