@@ -11,23 +11,29 @@ binding never fires and nothing is pasted.
 This listener reads evdev events (without grabbing) from Spokenly's virtual
 keyboard and, when it sees the LEFTCTRL+V chord, waits for the clipboard
 bridge to publish the new selection and then injects RIGHTCTRL+V through its
-own persistent uinput keyboard - that reaches native Wayland apps like
+own persistent uinput keyboard, which reaches native Wayland apps like
 Chrome.
 
 Design notes:
 - The uinput keyboard is created once and reused, so every paste does NOT
   hotplug a new keyboard device (device churn makes IBus/input methods
   flicker).
-- The bridge wait uses the ready file's mtime, never wl-paste: polling
+- The bridge wait uses the ready file's mtime, never wl-paste, because polling
   wl-paste resets the Wayland caret blink (visible input flicker).
 - Physical keyboards are not matched (different device names), so manual
   Ctrl+V keeps working through the GNOME <Super>v paste-shim binding.
+- The transcript is snapshotted at chord detection and re-asserted into both
+  clipboards right before injection. Spokenly restores the previous clipboard
+  content ~1 s after its own ctrl+v, so the delayed injection would
+  otherwise paste that old content instead of the transcript.
 """
 
 import fcntl
+import glob
 import os
 import select
 import struct
+import subprocess
 import sys
 import threading
 import time
@@ -56,6 +62,58 @@ MIN_INJECT_DELAY_SECS = 1.2
 
 RUNTIME = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "spokenly-clipboard-bridge")
 READY = os.path.join(RUNTIME, "ready")
+
+# systemd user services don't inherit the graphical session environment.
+os.environ.setdefault("DISPLAY", ":0")
+os.environ.setdefault("WAYLAND_DISPLAY", "wayland-0")
+os.environ.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+
+
+def detect_xauthority():
+    # Xwayland rotates the Xauthority file on session restart.
+    # Re-detect the path like the bridge does.
+    xauth = os.environ.get("XAUTHORITY")
+    if xauth and os.path.isfile(xauth):
+        return
+    os.environ.pop("XAUTHORITY", None)
+    candidates = sorted(glob.glob(os.path.join(os.environ["XDG_RUNTIME_DIR"], ".mutter-Xwaylandauth.*")))
+    candidates += ["/var/lib/gdm/.Xauthority", os.path.expanduser("~/.Xauthority")]
+    for path in candidates:
+        if os.path.isfile(path):
+            os.environ["XAUTHORITY"] = path
+            return
+
+
+def snapshot_clipboard():
+    """Read the clipboard at chord detection, while it still holds the transcript.
+
+    Spokenly restores the previous clipboard content about a second after its
+    own (neutralized) ctrl+v, so this must happen now, not at injection time.
+    """
+    detect_xauthority()
+    for cmd in (["xclip", "-selection", "clipboard", "-o"], ["wl-paste", "--no-newline"]):
+        try:
+            out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL, timeout=2)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if out:
+            return out
+    return None
+
+
+def assert_clipboard(data):
+    """Re-assert the transcript into both clipboards right before pasting.
+
+    By injection time Spokenly has already restored the old clipboard content,
+    so without this the paste inserts the old content instead of the transcript.
+    """
+    detect_xauthority()
+    for cmd in (["wl-copy"], ["xclip", "-selection", "clipboard"]):
+        try:
+            subprocess.run(cmd, input=data, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=5, check=False)
+        except (OSError, subprocess.SubprocessError):
+            pass
 
 
 def find_spokenly_keyboards():
@@ -188,7 +246,7 @@ class FocusTracker:
 def wait_bridge_ready(since, timeout=3.0):
     """Wait until the bridge publishes a new clipboard selection.
 
-    Uses only file mtime - no wl-paste calls, so the Wayland caret blink
+    Uses only file mtime, no wl-paste calls, so the Wayland caret blink
     is not disturbed. `since` includes a 1 s grace for races where the
     bridge synced just before the chord was detected.
     """
@@ -211,7 +269,7 @@ class KeyboardState:
 
 
 def main():
-    fds = {}  # fd -> (event_name, KeyboardState)
+    fds = {}
     keyboard = None
     focus_tracker = FocusTracker()
     last_scan = 0.0
@@ -273,6 +331,7 @@ def main():
                         state.triggered = True
                         chord_at = time.monotonic()
                         print("LEFTCTRL+V chord detected, injecting RIGHTCTRL+V", flush=True)
+                        transcript = snapshot_clipboard()
                         if not wait_bridge_ready(time.time()):
                             print("bridge ready timeout: no new selection published, injecting anyway", file=sys.stderr, flush=True)
                         # Spokenly's overlay hides about 1 s after the chord.
@@ -281,6 +340,8 @@ def main():
                         if remaining > 0:
                             time.sleep(remaining)
                         focus_tracker.restore_focus()
+                        if transcript:
+                            assert_clipboard(transcript)
                         try:
                             keyboard.tap_chord([KEY_RIGHTCTRL, KEY_V])
                             print("injected RIGHTCTRL+V", flush=True)
