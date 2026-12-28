@@ -107,3 +107,28 @@ done < /tmp/forks.txt
 
 The "maintained by Claude" claim is in `jcrussell/forge` README + description;
 its `metadata.json` carries the `forge@jcrussell.github.io` UUID.
+
+---
+
+## Auto-split off → new windows stack BELOW (fixed 2026-12-28)
+
+Symptom: new windows always appeared BELOW the focused window instead of to the
+right, even though the user believed auto-split was enabled.
+
+Cause: `auto-split-enabled` had **no dconf user value** → default `false`
+(`dconf dump /org/gnome/shell/extensions/forge/` shows all other customizations
+saved, this key simply never persisted — possibly lost in an update/migration).
+With auto-split off, Forge's default attach stacks windows vertically.
+
+Fix (verified working, no logout needed — setting is read live):
+
+```bash
+gsettings --schemadir ~/.local/share/gnome-shell/extensions/forge@jcrussell.github.io/schemas \
+  set org.gnome.shell.extensions.forge auto-split-enabled true
+```
+
+Behavior with auto-split ON: split direction follows the FOCUSED window's aspect
+ratio (wide → right, tall → bottom), not a fixed preference. Manual overrides:
+`Super+z` = force right split, `Super+v` = force bottom split, `Super+g` = flip
+the focused container's split direction. If it recurs, check:
+`dconf read /org/gnome/shell/extensions/forge/auto-split-enabled`.
