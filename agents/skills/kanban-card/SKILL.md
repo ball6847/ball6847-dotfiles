@@ -5,8 +5,9 @@ description: Create a Kanban card in the house format — Goal, Context, and acc
 
 # Kanban card
 
-Every card uses exactly this format. Goal says why, acceptance criteria say
-what proof closes the card. No proof posted = not done.
+Every card uses exactly this format, plus the optional sections below when
+they apply. Goal says why, acceptance criteria say what proof closes the
+card. No proof posted = not done.
 
 ## Template
 
@@ -16,8 +17,26 @@ Title: <verb> <thing>
 ## Goal
 <1–2 sentences: end state + why>
 
+## Design decision (approved)
+<only when a decision is already made: the chosen option, its placement,
+its defaults, and the limit it accepts>
+
+## Fact check
+<only claims the implementation rests on, each verified against the pinned
+source or the live environment, with file and line or the command that
+checked it>
+
 ## Context
 Spec: <doc/board/scene pointer> · Files: <paths> · Out of scope: <...>
+
+## Verification plan
+<only when proof needs more than one row: the matrix of cases, negative
+controls, a seeded stand-in when a live demo is impossible, and the rule
+that every screenshot is read back before work continues>
+
+## Implementation sketch
+<only when the approach is already decided: numbered steps, files, and the
+skills to run in order (start mode, smoke test, cleanup pass, review)>
 
 ## Acceptance criteria
 1. <check> — Proof: `<command>` output showing <expected result>
@@ -56,6 +75,20 @@ No proof = not done, whatever the lane says.
    (`<redacted>`, first 4 chars max if identity matters). A proof that
    exposes a secret is never acceptable: delete the proof, rotate the
    secret, repost redacted, and the AC counts as unproven until then.
+9. Design decision (approved) holds a decision already made, never an open
+   one. Rule 5 still governs open decisions: they stay in Context.
+10. Fact check verifies every load-bearing claim against the pinned source
+    (file and line) or the live environment before anyone codes. A claim
+    nobody checked does not belong on the card.
+11. Verification plan is a matrix when one proof row cannot show the work:
+    name the cases, the negative control, and any seeded stand-in for a
+    case that cannot run live, with why the stand-in still proves it.
+    A screenshot counts only after it is read back; capture alone is not
+    proof, and work does not continue past an unread screenshot.
+12. Implementation sketch names the skills to run and their order when the
+    board or the project requires them (start mode, smoke test, cleanup
+    pass before review). A sketch without a decided approach violates
+    rule 5.
 
 ## Procedure
 
@@ -80,3 +113,11 @@ No proof = not done, whatever the lane says.
   gives the path, never just "verified".
 - If any AC has no matching proof, the card is not done — move it back,
   say which proof is missing.
+- Card comments carry the working record, in this order when they apply:
+  a labeled sub-task result (`<CARD>-<n>`), gate counts before and after
+  the change, an independent read-only review with each finding tracked
+  to a fix or a rejection, and a Done comment with a short retro (time
+  span, what went wrong, what was slow). A gate failure counts as
+  pre-existing only when the same failure is shown on the clean baseline.
+- Only the coordinator session moves the card. A delegated session that
+  moves a lane early gets restored, and the move is named in the retro.
