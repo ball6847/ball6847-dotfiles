@@ -735,9 +735,13 @@
           "compat": {
             "thinkingFormat": "deepseek",
             "requiresReasoningContentOnAssistantMessages": true
-          }
+          },
+          "maxTokens": 65536
         }
-      ]
+      ],
+      "compat": {
+        "sendSessionAffinityHeaders": true
+      }
     }
   }
 }
