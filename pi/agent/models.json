@@ -165,10 +165,12 @@
           },
           "thinkingLevelMap": {
             "minimal": null,
-            "low": null,
+            "low": "low",
             "medium": null,
             "xhigh": null,
-            "max": null
+            "max": "max",
+            "off": "none",
+            "high": "high"
           }
         },
         {
@@ -190,11 +192,11 @@
           "thinkingLevelMap": {
             "off": null,
             "minimal": null,
-            "low": null,
-            "medium": null,
-            "high": null,
-            "xhigh": null,
-            "max": null
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": "max"
           }
         }
       ]
@@ -743,11 +745,12 @@
           "contextWindow": 1048576,
           "thinkingLevelMap": {
             "minimal": null,
-            "low": null,
+            "low": "low",
             "medium": null,
             "xhigh": null,
-            "max": null,
-            "high": "high"
+            "max": "max",
+            "high": "high",
+            "off": "none"
           },
           "compat": {
             "thinkingFormat": "deepseek",
