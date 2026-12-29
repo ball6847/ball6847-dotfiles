@@ -162,6 +162,13 @@
             "output": 0.59591,
             "cacheRead": 0.0029796,
             "cacheWrite": 0
+          },
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": null,
+            "medium": null,
+            "xhigh": null,
+            "max": null
           }
         },
         {
@@ -179,6 +186,15 @@
             "output": 3.00124,
             "cacheRead": 0.10504,
             "cacheWrite": 0
+          },
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": null,
+            "medium": null,
+            "high": null,
+            "xhigh": null,
+            "max": null
           }
         }
       ]
@@ -727,10 +743,11 @@
           "contextWindow": 1048576,
           "thinkingLevelMap": {
             "minimal": null,
-            "low": "low",
+            "low": null,
             "medium": null,
-            "high": "high",
-            "max": "max"
+            "xhigh": null,
+            "max": null,
+            "high": "high"
           },
           "compat": {
             "thinkingFormat": "deepseek",
