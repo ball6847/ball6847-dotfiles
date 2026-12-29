@@ -3,10 +3,16 @@
     "meta": {
       "modelOverrides": {
         "muse-ember-1.0": {
-          "input": ["text", "image"]
+          "input": [
+            "text",
+            "image"
+          ]
         },
         "muse-ember-1.1": {
-          "input": ["text", "image"]
+          "input": [
+            "text",
+            "image"
+          ]
         }
       }
     },
@@ -26,7 +32,10 @@
           "contextWindow": 1000000,
           "maxTokens": 32768,
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "cost": {
             "input": 0,
             "output": 0,
@@ -45,7 +54,10 @@
           "contextWindow": 1048576,
           "maxTokens": 32768,
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "low": "low",
             "medium": "medium",
@@ -81,7 +93,10 @@
           "contextWindow": 524288,
           "maxTokens": 65536,
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "cost": {
             "input": 0,
             "output": 0,
@@ -134,7 +149,10 @@
       "models": [
         {
           "id": "deepseek-v4.1-flash",
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "reasoning": true,
           "name": "DeepSeek V4.1 Flash",
           "contextWindow": 1000000,
@@ -150,7 +168,10 @@
           "id": "step-5",
           "contextWindow": 1024000,
           "maxTokens": 128000,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "reasoning": true,
           "name": "Step 5",
           "cost": {
@@ -175,7 +196,10 @@
       "models": [
         {
           "id": "LongCat-2.5",
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "contextWindow": 1048576,
           "maxTokens": 262144,
           "name": "LongCat-2.5",
@@ -189,7 +213,10 @@
         },
         {
           "id": "LongCat-2.6-Flash-Preview",
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "contextWindow": 1048576,
           "maxTokens": 262144,
           "name": "LongCat-2.6-Flash-Preview",
@@ -208,7 +235,10 @@
       "models": [
         {
           "id": "NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_XXS",
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "reasoning": true,
           "contextWindow": 150000,
           "thinkingLevelMap": {
@@ -238,7 +268,10 @@
           }
         },
         "tencent/hy4-flash": {
-          "input": ["text", "image"]
+          "input": [
+            "text",
+            "image"
+          ]
         }
       }
     },
@@ -261,7 +294,10 @@
             "cacheRead": 0.3,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -282,7 +318,10 @@
             "cacheRead": 0.03,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -303,7 +342,10 @@
             "cacheRead": 0.006,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -324,7 +366,10 @@
             "cacheRead": 0.6,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -345,7 +390,10 @@
             "cacheRead": 0.012,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -366,7 +414,10 @@
             "cacheRead": 0.26,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -387,7 +438,10 @@
             "cacheRead": 0.52,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -408,7 +462,10 @@
             "cacheRead": 0.06,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -429,7 +486,10 @@
             "cacheRead": 0.06,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -450,7 +510,10 @@
             "cacheRead": 0.12,
             "cacheWrite": 0
           },
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "thinkingLevelMap": {
             "minimal": "minimal",
             "low": "low",
@@ -476,7 +539,10 @@
       "models": [
         {
           "id": "Muse-Glimmer-1.5-30B-IQ3_M",
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "reasoning": true,
           "thinkingLevelMap": {
             "low": "low",
@@ -542,7 +608,10 @@
         {
           "id": "Ling-3.2-flash",
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "contextWindow": 1048576,
           "thinkingLevelMap": {
             "off": "off",
@@ -565,7 +634,10 @@
       "models": [
         {
           "id": "qwen4-35b-a3b-compact",
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "contextWindow": 131072,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -580,7 +652,10 @@
         },
         {
           "id": "glimmer-gsq-rco-iq3_s",
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "contextWindow": 131072,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -608,7 +683,10 @@
           "id": "tencent/hy4.1-flash",
           "name": "Tencent: Hy4.1 flash",
           "reasoning": true,
-          "input": ["text", "image"],
+          "input": [
+            "text",
+            "image"
+          ],
           "contextWindow": 1048576,
           "maxTokens": 65536,
           "cost": {
@@ -628,6 +706,35 @@
           },
           "compat": {
             "thinkingFormat": "openrouter"
+          }
+        }
+      ]
+    },
+    "router-plus": {
+      "name": "RouterPlus",
+      "api": "openai-completions",
+      "baseUrl": "https://api.routerplus.com/v1",
+      "apiKey": "!zsh -c '. ~/.lzshrc; echo $ROUTERPLUS_API_KEY'",
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4.1-flash-1214",
+          "input": [
+            "text",
+            "image"
+          ],
+          "name": "DeepSeek V4.1 Flash 1214",
+          "reasoning": true,
+          "contextWindow": 1048576,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "max": "max"
+          },
+          "compat": {
+            "thinkingFormat": "deepseek",
+            "requiresReasoningContentOnAssistantMessages": true
           }
         }
       ]

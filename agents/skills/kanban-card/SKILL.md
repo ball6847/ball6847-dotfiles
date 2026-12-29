@@ -1,6 +1,6 @@
 ---
 name: kanban-card
-description: Create a Kanban card in the house format — Goal, Context, and acceptance criteria where every criterion names its required proof (command output, screenshot, log, link). Use when asked to create, write, draft, or rewrite a Kanban card, task, or ticket on the board.
+description: Create a Kanban card in the house format — Goal, Context, and acceptance criteria where every criterion names its required proof (a screenshot or video of the real flow or state; source, command output, and logs are supporting evidence, never proof). Use when asked to create, write, draft, or rewrite a Kanban card, task, or ticket on the board.
 ---
 
 # Kanban card
@@ -32,21 +32,27 @@ Spec: <doc/board/scene pointer> · Files: <paths> · Out of scope: <...>
 ## Verification plan
 <only when proof needs more than one row: the matrix of cases, negative
 controls, a seeded stand-in when a live demo is impossible, and the rule
-that every screenshot is read back before work continues>
+that every screenshot is read back before work continues. For agent or
+UI work the flow is the proof: the chat or user action invoking the
+feature, on camera, then the resulting state>
 
 ## Implementation sketch
 <only when the approach is already decided: numbered steps, files, and the
 skills to run in order (start mode, smoke test, cleanup pass, review)>
 
 ## Acceptance criteria
-1. <check> — Proof: `<command>` output showing <expected result>
-2. <check> — Proof: screenshot of <screen/state> at <path>
-3. <check> — Proof: log excerpt from <file/service> containing <line>
-4. All project gates pass — Proof: gate command outputs
+1. <check> — Proof: screenshot of <screen/state> showing <expected result>, at <path>
+2. <check> — Proof: video of <flow: start state, the action, end state> showing <expected result>, at <path>
+3. All project gates pass — checked by `<gate commands>`; their output is supporting evidence, not proof.
 
 ## Done = proof posted
+Proof is a screenshot or a video of the real flow or state, read back
+after capture. Source code, command output, and log excerpts are
+supporting evidence only: they can explain a proof, they never close
+an AC alone. An end-state shot proves the state only; a claim about
+an action or invocation needs the action in the frame.
 If this card delivers as a PR/MR: put one proof item per AC in the PR/MR
-description (output, screenshot, log excerpt) and comment the PR/MR link
+description (screenshot or video) and comment the PR/MR link
 on this card. Otherwise comment the proofs on this card directly.
 All proofs must be secret-redacted. A proof exposing a secret fails the
 card: remove it, rotate the secret, repost redacted.
@@ -59,9 +65,10 @@ No proof = not done, whatever the lane says.
 2. Goal = end state + why, 1–2 sentences. No tasks, no steps.
 3. Context holds pointers only (IDs, paths, known risks, decisions already made,
    out of scope). Never paste spec or code content into the card.
-4. Every AC is falsifiable and names its proof type — command output,
-   screenshot, log excerpt, or link — plus the expected value in it.
-   If a check cannot fail, it is not an AC.
+4. Every AC is falsifiable and names its proof: a screenshot or a video
+   of the real flow or state, plus the expected result visible in it.
+   Source code, command output, and logs are supporting evidence and
+   never close an AC alone. If a check cannot fail, it is not an AC.
 5. No implementation steps unless the approach is already decided; the
    implementer chooses how. Open decisions are stated in Context as decisions
    for the implementer, with the constraint that matters.
@@ -104,12 +111,16 @@ No proof = not done, whatever the lane says.
   the proofs (in AC order) go in the PR/MR description and the card gets
   one comment linking that PR/MR. If there is no PR/MR, the proofs go in
   a comment on the card itself.
-- Command proofs must be re-runnable by a second agent verbatim.
-- Before posting any proof, scan it for secrets and redact: mask values in
-  command output and logs, crop or blur screenshot regions showing
-  credentials, never include `.env` contents or full tokens. When in
-  doubt, redact more — shape and exit codes prove the point.
-- Screenshots and logs live where the repo keeps evidence; the comment
+- Proof is a screenshot or a video, read back after capture. Source code,
+  command output, and logs are supporting evidence: quote them beside
+  the proof when they help, never in place of it. A shot of an end state
+  proves that state only; when the AC claims an action ran, the frame
+  must show the action or its invocation.
+- Before posting any proof, scan it for secrets and redact: crop or blur
+  screenshot and video regions showing credentials, mask values in any
+  supporting output, never include `.env` contents or full tokens. When
+  in doubt, redact more — shape and exit codes carry the point.
+- Screenshots and videos live where the repo keeps evidence; the comment
   gives the path, never just "verified".
 - If any AC has no matching proof, the card is not done — move it back,
   say which proof is missing.

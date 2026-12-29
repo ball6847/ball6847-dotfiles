@@ -88,7 +88,8 @@
     "mistral/mistral-5-nano",
     "mistral/mistral-5-flash",
     "stepfun/deepseek-v4.1-flash",
-    "vastai-nemochonk/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_XXS"
+    "vastai-nemochonk/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_XXS",
+    "router-plus/deepseek/deepseek-v4.1-flash-1214"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
@@ -105,6 +106,13 @@
   "piWeb": {
     "ignoreCwdPatterns": [
       "^/tmp/openbot-profile-[A-Za-z0-9]{6}$"
+    ],
+    "disabledTools": [
+      "spawn_agent",
+      "check_subagents",
+      "send_to_subagent",
+      "cancel_subagent",
+      "ask_vibe"
     ]
   },
   "defaultTools": [
