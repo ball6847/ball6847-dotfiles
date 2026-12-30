@@ -37,24 +37,6 @@
       "installedAt": "2026-04-07T15:36:32.229Z",
       "updatedAt": "2026-04-07T15:36:32.229Z"
     },
-    "pretty-mermaid": {
-      "source": "imxv/pretty-mermaid-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/imxv/pretty-mermaid-skills.git",
-      "skillPath": "SKILL.md",
-      "skillFolderHash": "e234ab73c2992f03c36db04fd55ebb90abca9c45",
-      "installedAt": "2026-04-09T15:53:46.242Z",
-      "updatedAt": "2026-12-30T17:32:35.267Z"
-    },
-    "maar": {
-      "source": "ball6847/maar",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/ball6847/maar.git",
-      "skillPath": "skills/maar/SKILL.md",
-      "skillFolderHash": "58e5eb93706741650dd8b2415d7a0b6715c68d54",
-      "installedAt": "2026-04-11T05:27:29.640Z",
-      "updatedAt": "2026-04-11T10:32:14.565Z"
-    },
     "diffx-finish-review": {
       "source": "wong2/diffx",
       "sourceType": "github",
@@ -73,24 +55,6 @@
       "installedAt": "2026-04-11T09:49:18.199Z",
       "updatedAt": "2026-04-11T09:49:18.199Z"
     },
-    "qa-test-planner": {
-      "source": "softaworks/agent-toolkit",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/softaworks/agent-toolkit.git",
-      "skillPath": "skills/qa-test-planner/SKILL.md",
-      "skillFolderHash": "0f6e2438f6037ae4a4e45410d26daca6d61141d2",
-      "installedAt": "2026-04-15T05:08:57.122Z",
-      "updatedAt": "2026-04-15T05:08:57.122Z"
-    },
-    "open-ralph-wiggum": {
-      "source": "Th0rgal/open-ralph-wiggum",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/Th0rgal/open-ralph-wiggum.git",
-      "skillPath": "skills/open-ralph-wiggum/SKILL.md",
-      "skillFolderHash": "4edef04ab263edc91caf417d6ff4c5a8bb63438a",
-      "installedAt": "2026-04-18T05:10:21.192Z",
-      "updatedAt": "2026-12-30T17:32:38.810Z"
-    },
     "requirements-clarity": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -99,24 +63,6 @@
       "skillFolderHash": "88157583b20b296c8eaa3808af3dd3d669d73ce0",
       "installedAt": "2026-04-24T16:25:04.144Z",
       "updatedAt": "2026-04-24T16:25:04.144Z"
-    },
-    "complexity-optimizer": {
-      "source": "Kappaemme-git/codex-complexity-optimizer",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/Kappaemme-git/codex-complexity-optimizer.git",
-      "skillPath": "complexity-optimizer/SKILL.md",
-      "skillFolderHash": "5437ecf97d35f7a242f6cab180334beb6b69c79d",
-      "installedAt": "2026-05-17T16:37:55.810Z",
-      "updatedAt": "2026-05-17T16:37:55.810Z"
-    },
-    "visualize": {
-      "source": "careerhackeralex/visualize",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/careerhackeralex/visualize.git",
-      "skillPath": "skills/visualize/SKILL.md",
-      "skillFolderHash": "2288f0f716da5a2d8e1a59c058d96eff3518db1e",
-      "installedAt": "2026-07-04T16:23:14.222Z",
-      "updatedAt": "2026-07-04T16:23:14.222Z"
     },
     "i-have-adhd": {
       "source": "ayghri/i-have-adhd",
@@ -153,15 +99,6 @@
       "skillFolderHash": "1dec83cee40e4c86be926bea6b40482dfda8d593",
       "installedAt": "2026-10-12T07:41:57.525Z",
       "updatedAt": "2026-10-12T07:41:57.525Z"
-    },
-    "git-issues": {
-      "source": "steviee/git-issues",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/steviee/git-issues.git",
-      "skillPath": "skills/git-issues/SKILL.md",
-      "skillFolderHash": "817f68644f3c906d8d9758f7cc544917a0de40c7",
-      "installedAt": "2026-10-15T04:24:02.205Z",
-      "updatedAt": "2026-10-15T04:24:02.205Z"
     },
     "diagram-design": {
       "source": "cathrynlavery/diagram-design",
