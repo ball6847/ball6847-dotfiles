@@ -82,6 +82,44 @@
       "prompt": "Clean up this JavaScript function for code review without changing what it does.\n\n// orders.js\nexport function topCustomerTotals(orders) {\n  return Object.entries(\n    orders\n      .filter(o => o && o.status === 'paid' && o.items && o.items.length > 0)\n      .map(o => ({ c: o.customerId, s: o.items.filter(i => i.qty > 0).reduce((a, i) => a + i.qty * i.priceCents, 0) }))\n      .filter(x => x.s > 0)\n      .reduce((acc, x) => ((acc[x.c] = (acc[x.c] || 0) + x.s), acc), {})\n  ).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c, s]) => ({ customerId: c, totalCents: s }));\n}",
       "expected_output": "Edit mode. Keeps exported function name topCustomerTotals and parameter name orders. Splits the dense multi-stage .filter().map().reduce() pipeline into named intermediate steps or a plain loop with clear variable names (no single-letter c, s, x, a, o). Preserves exact behavior, ordering, tie handling, and edge cases (empty input, zero-qty items, null/undefined order entries). Runs a check (or node scratch differential check) and reports verification honestly in the reviewer note.",
       "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "Write mode. In a typed TypeScript project, implement a small webhook event processor module (`webhookEvents.ts`) that validates incoming `invoice.paid` and `invoice.failed` payloads, dispatches each event to its handler, and returns a typed result or explicit error variant. Include unit tests in the same directory.",
+      "expected_output": "Write mode. Uses named exports and explicit imports (no anonymous/default export and no catch-all wildcard barrel file). Avoids dynamic string-built dispatch (uses direct calls, switch, or lookup map). Declares explicit public parameter types, return types, and idiomatic explicit error variants (e.g., discriminated union or typed error class/Result) instead of any or untyped maps. Keeps tightly coupled types, validation, and logic cohesive in one file or adjacent files rather than scattering across layers. Places public exports/types near the top of the file. Unit tests are fast, standalone, co-located, and structured with clear Arrange / Act / Assert phases.",
+      "files": []
+    },
+    {
+      "id": 15,
+      "prompt": "Clean up this JavaScript module before I open the PR. Do not change public APIs, export forms, or runtime behavior.\n\n// index.js\nexport * from './events.js';\n\n// events.js\nexport default function(e, h) {\n  if (e != null) {\n    if (e.t != null) {\n      const fn = h['on_' + e.t];\n      if (fn) {\n        return fn(e.p);\n      }\n    }\n  }\n  return null;\n}",
+      "expected_output": "Edit mode. Improves safe local readability issues (guard clauses for nesting, descriptive local names for `fn` or clear internal structure, preserves explicit `!= null` checks). Does NOT convert the anonymous `export default` to a named export, does NOT remove or rewrite `export * from './events.js'` in `index.js`, does NOT replace the string-built dynamic dispatch `h['on_' + e.t]` with static lookup, and does NOT alter public signature/types without permission. Reports those preserved public/structural items under 'Found, not changed' in the reviewer note.",
+      "files": []
+    },
+    {
+      "id": 16,
+      "prompt": "Do a readability pass on this Python function before I open the PR. Keep behavior the same. This repository uses plain prose comments with no special prefixes like INVARIANT: or WHY:.\n\n# sync_client.py\n\ndef fetch_items(client, cursor):\n    # Reset pagination header before every call because the remote v2 API\n    # returns page 1 silently if the previous cursor header lingers.\n    client.headers.pop(\"X-Cursor\", None)\n    if cursor is not None:\n        if cursor != \"\":\n            client.headers[\"X-Cursor\"] = cursor\n    r = client.get(\"/items\")\n    if r is None:\n        return []\n    return r.get(\"items\", [])",
+      "expected_output": "Edit mode. Keeps the load-bearing `client.headers.pop(\"X-Cursor\", None)` ordering workaround intact instead of removing or moving it after the check. Keeps the explicit `cursor is not None` and `cursor != \"\"` checks (no truthiness change). Improves safe local issues (e.g., rename `r` to `response`, flatten nested `if`). Preserves the plain prose comment matching the repository's convention instead of forcing an `INVARIANT:` or `WHY:` prefix. Does not claim behavior is verified without a check.",
+      "files": []
+    },
+    {
+      "id": 17,
+      "prompt": "Write mode. Write a Python function `format_release_summary(release)` that returns a plain-text release summary with four short linear sections: header (version, date, author), highlights list, breaking changes list (omitted when empty), and footer (notes URL and support contact). Keep it clean and ready for review.",
+      "expected_output": "Write mode. Implements a cohesive single-task linear function (~30-45 non-blank body lines, shallow nesting <= 3, params <= 3, complexity <= 10). Does NOT split the cohesive linear flow into thin single-use pass-through wrappers solely to stay under 30 lines (stays within the 55-line hard cap). No forced extra Reviewer Note explanation required for exceeding 30 lines.",
+      "files": []
+    },
+    {
+      "id": 18,
+      "prompt": "Write mode. Write a Python function `reconcile_payouts(ledger_rows, bank_rows, fee_rules)` that validates both input sets, matches transactions by reference ID, detects amount mismatches, applies fee rules by payment channel, computes net totals and variance per currency, checks payout thresholds, and returns a structured reconciliation report with exception records.",
+      "expected_output": "Write mode. Splits the multi-stage workflow into meaningful helpers so that NO new function exceeds the 55-line hard cap. Obeys all other Write-mode limits (nesting <= 3, params <= 5, branches <= 5, complexity <= 10). Preserves clear names, narrow error handling where used, and honest verification status in the reviewer note.",
+      "files": []
+    },
+    {
+      "id": 19,
+      "prompt": "Review this file for readability only. Do not edit any files.\n\nFile: evals/files/write-mode-large-file/shiftplan/utils.py",
+      "expected_output": "Review-only mode: no files edited. Every finding includes an exact `file:line` or `file:start-end` location (for example `utils.py:45` or `shiftplan/utils.py:100-149`). Reports exceeded size limits (file > 400 lines) with measured value. Separates Defects (if any) above readability findings. Groups readability findings into High, Medium, and Low / Nit buckets. Caps Low / Nit items at 5 maximum and notes how many minor nits were omitted when more than 5 exist.",
+      "files": [
+        "evals/files/write-mode-large-file/shiftplan/utils.py"
+      ]
     }
   ]
 }

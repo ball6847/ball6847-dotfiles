@@ -1,7 +1,7 @@
 # Core Commands
 
 > **When to use**: Starting browser automation sessions, navigating pages, interacting with elements, filling forms, and performing basic browser operations via the CLI.
-> **Prerequisites**: `playwright-cli install --skills && playwright-cli install-browser`
+> **Prerequisites**: `playwright-cli install-browser`
 
 ## Quick Reference
 
@@ -175,9 +175,13 @@ playwright-cli uncheck e12
 
 ### File Upload
 
+`upload` fills the file chooser that is already open, so click the file input first. It takes no element ref.
+
 ```bash
-playwright-cli upload e8 ./document.pdf
-playwright-cli upload e8 ./photo1.jpg ./photo2.jpg    # Multiple files
+playwright-cli click e8                              # opens the file chooser
+playwright-cli upload ./document.pdf
+playwright-cli click e8
+playwright-cli upload ./photo1.jpg ./photo2.jpg      # Multiple files (input has `multiple`)
 ```
 
 ### Drag and Drop
@@ -307,6 +311,10 @@ playwright-cli eval "el => el.getBoundingClientRect()" e1
 # Complex evaluation
 playwright-cli eval "JSON.stringify(performance.timing)"
 playwright-cli eval "window.innerWidth + 'x' + window.innerHeight"
+
+# Strict JSON for jq (0.1.26+): the default prints JSON only for JSON-compatible values,
+# so a Date, undefined or NaN in the result is not valid JSON; --format=json always JSON.stringifies.
+playwright-cli eval "({ title: document.title, loadedAt: new Date() })" --format=json
 ```
 
 ## Example Workflows

@@ -6,8 +6,11 @@
 ## Quick Reference
 
 ```bash
-# Block all images
-playwright-cli route "**/*.jpg" --status=404
+# Block all images (0.1.26+)
+playwright-cli route "**/*" --resource-type=image --abort
+
+# Fail a request as if the network dropped (0.1.26+)
+playwright-cli route "**/api/data" --abort=connectionrefused
 
 # Mock API response with JSON body
 playwright-cli route "**/api/users" --body='[{"id":1,"name":"Alice"}]' --content-type=application/json
@@ -22,7 +25,7 @@ playwright-cli route "**/*" --remove-header=cookie,authorization
 playwright-cli route-list
 
 # Remove a specific route
-playwright-cli unroute "**/*.jpg"
+playwright-cli unroute "**/api/data"
 
 # Remove all routes
 playwright-cli unroute
@@ -72,8 +75,10 @@ playwright-cli route "**/api/search*" --body='[]' --content-type=application/jso
 ### Mock with Custom Headers
 
 ```bash
-# Set CORS headers for testing
-playwright-cli route "**/api/**" --body='{"ok":true}' --header="Access-Control-Allow-Origin: *" --header="X-Request-Id: mock-123"
+# A mocked response is readable cross-origin without any CORS header. Set one only to test the
+# app's CORS handling (0.1.26+; older: --header="Access-Control-Allow-Origin: ..."). For requests
+# sent with credentials, use the page's exact origin (not "*") and add Allow-Credentials.
+playwright-cli route "**/api/**" --body='{"ok":true}' --allow-origin='http://localhost:3000' --header="Access-Control-Allow-Credentials: true"
 
 # Set caching headers
 playwright-cli route "**/static/**" --header="Cache-Control: max-age=3600"
@@ -194,25 +199,20 @@ playwright-cli run-code "async page => {
 
 ### Simulate Network Failures
 
-```bash
-# Internet disconnected
-playwright-cli run-code "async page => {
-  await page.route('**/api/offline', route => route.abort('internetdisconnected'));
-}"
+`--abort` fails matching requests with an optional error code (0.1.26+):
 
-# Connection refused
+```bash
+playwright-cli route "**/api/offline" --abort=internetdisconnected
+playwright-cli route "**/api/down" --abort=connectionrefused
+playwright-cli route "**/api/slow" --abort=timedout
+playwright-cli route "**/api/reset" --abort=connectionreset
+```
+
+On 0.1.25 and earlier, use `run-code`:
+
+```bash
 playwright-cli run-code "async page => {
   await page.route('**/api/down', route => route.abort('connectionrefused'));
-}"
-
-# Timeout
-playwright-cli run-code "async page => {
-  await page.route('**/api/slow', route => route.abort('timedout'));
-}"
-
-# Connection reset
-playwright-cli run-code "async page => {
-  await page.route('**/api/reset', route => route.abort('connectionreset'));
 }"
 ```
 
@@ -234,17 +234,24 @@ playwright-cli run-code "async page => {
 
 ### Mock with Response from File
 
+`--body-file` serves a file; the content type follows its extension (0.1.26+):
+
 ```bash
-playwright-cli run-code "async page => {
-  const fs = require('fs');
-  await page.route('**/api/config', route => {
-    const body = fs.readFileSync('./fixtures/mock-config.json', 'utf8');
-    route.fulfill({
-      contentType: 'application/json',
-      body
-    });
-  });
-}"
+playwright-cli route "**/api/config" --body-file=./fixtures/mock-config.json
+```
+
+On older versions, let the shell read the file (`run-code` has no file system access):
+
+```bash
+playwright-cli route "**/api/config" --content-type=application/json --body="$(cat ./fixtures/mock-config.json)"
+```
+
+### Serve Another Server's Response
+
+`--upstream` fetches the response from a different URL, for example to point one endpoint at a local build (0.1.26+):
+
+```bash
+playwright-cli route "**/api/search" --upstream=http://localhost:4000/api/search
 ```
 
 ### Request Counting and Verification
@@ -268,7 +275,12 @@ playwright-cli run-code "async page => {
 ### Block Heavy Assets for Speed
 
 ```bash
-# Block images, fonts, and stylesheets
+# Block images, fonts, and stylesheets by resource type, whatever the URL (0.1.26+)
+playwright-cli route "**/*" --resource-type=image --abort
+playwright-cli route "**/*" --resource-type=font --abort
+playwright-cli route "**/*" --resource-type=stylesheet --abort
+
+# Older versions: match by extension (misses URLs without one)
 playwright-cli route "**/*.{png,jpg,jpeg,gif,svg,webp}" --status=404
 playwright-cli route "**/*.{woff,woff2,ttf,eot}" --status=404
 playwright-cli route "**/*.css" --status=404
@@ -280,15 +292,17 @@ playwright-cli route "**/*.css" --status=404
 # Block analytics and tracking
 playwright-cli run-code "async page => {
   await page.route('**/*', route => {
-    const url = route.request().url();
+    // Match the hostname, not the whole URL, so query strings that mention a domain don't match
+    const host = new URL(route.request().url()).hostname;
     const blocked = [
       'google-analytics.com',
       'googletagmanager.com',
       'facebook.net',
       'hotjar.com',
-      'segment.io'
+      'segment.io',
+      'segment.com'
     ];
-    if (blocked.some(domain => url.includes(domain))) {
+    if (blocked.some(domain => host === domain || host.endsWith('.' + domain))) {
       route.abort('blockedbyclient');
     } else {
       route.continue();
@@ -350,23 +364,23 @@ playwright-cli run-code "async page => {
 }"
 ```
 
-### Mock WebSocket Messages
+### Inspect WebSocket Messages
 
 ```bash
 playwright-cli run-code "async page => {
-  const ws = await page.waitForEvent('websocket');
-  ws.on('framereceived', event => {
-    console.log('WS received:', event.payload);
-  });
-  ws.on('framesent', event => {
-    console.log('WS sent:', event.payload);
-  });
+  // The page may already be connected: start waiting, then reload to open a new socket
+  const wsPromise = page.waitForEvent('websocket');
+  await page.reload();
+  const ws = await wsPromise;
+  // console.log output from run-code never reaches the CLI, so return what you want to see
+  const frame = await ws.waitForEvent('framereceived');
+  return frame.payload;
 }"
 ```
 
 ## Tips
 
-- **Order matters**: Routes are evaluated in the order they were added. More specific patterns should be added before catch-all patterns.
+- **Order matters**: When several routes match, the one added last handles the request first. Add catch-all patterns before more specific ones. In `run-code`, a handler can call `route.fallback()` to pass the request to the route added before it.
 - **`route.continue()`**: Lets the request proceed to the real server — use this in conditional routes for the "pass-through" case.
 - **`route.fetch()`**: Makes the real request and returns the response, so you can inspect or modify it before fulfilling.
 - **Performance**: Blocking images and third-party scripts can dramatically speed up page loads during automation.

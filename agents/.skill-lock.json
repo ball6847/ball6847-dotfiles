@@ -15,9 +15,9 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
       "skillPath": "skills/agent-browser/SKILL.md",
-      "skillFolderHash": "d75a393c9a371295c6d6be46c34938e76ef21184",
+      "skillFolderHash": "e1c4aba8ccbebe60881bd234b1bd11dce01e4cc2",
       "installedAt": "2026-04-03T11:40:12.604Z",
-      "updatedAt": "2026-11-24T06:27:16.590Z"
+      "updatedAt": "2026-12-30T17:32:31.191Z"
     },
     "ascii-visualizer": {
       "source": "yonatangross/orchestkit",
@@ -42,9 +42,9 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/imxv/pretty-mermaid-skills.git",
       "skillPath": "SKILL.md",
-      "skillFolderHash": "e33f086d3b5bcec9f28632e4bd9c348b02bb2278",
+      "skillFolderHash": "e234ab73c2992f03c36db04fd55ebb90abca9c45",
       "installedAt": "2026-04-09T15:53:46.242Z",
-      "updatedAt": "2026-04-09T15:53:46.242Z"
+      "updatedAt": "2026-12-30T17:32:35.267Z"
     },
     "maar": {
       "source": "ball6847/maar",
@@ -82,23 +82,14 @@
       "installedAt": "2026-04-15T05:08:57.122Z",
       "updatedAt": "2026-04-15T05:08:57.122Z"
     },
-    "svelte-core-bestpractices": {
-      "source": "sveltejs/ai-tools",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/sveltejs/ai-tools.git",
-      "skillPath": "plugins/claude/svelte/skills/svelte-core-bestpractices/SKILL.md",
-      "skillFolderHash": "dc5e4f0dc9844316967acca220d313780ed452b1",
-      "installedAt": "2026-04-18T03:23:16.297Z",
-      "updatedAt": "2026-04-18T03:23:16.297Z"
-    },
     "open-ralph-wiggum": {
       "source": "Th0rgal/open-ralph-wiggum",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Th0rgal/open-ralph-wiggum.git",
       "skillPath": "skills/open-ralph-wiggum/SKILL.md",
-      "skillFolderHash": "aa00c1dca79a9c610a7f938b5d15d72bd8de02d8",
+      "skillFolderHash": "4edef04ab263edc91caf417d6ff4c5a8bb63438a",
       "installedAt": "2026-04-18T05:10:21.192Z",
-      "updatedAt": "2026-04-18T05:10:21.192Z"
+      "updatedAt": "2026-12-30T17:32:38.810Z"
     },
     "requirements-clarity": {
       "source": "davila7/claude-code-templates",
@@ -118,15 +109,6 @@
       "installedAt": "2026-05-17T16:37:55.810Z",
       "updatedAt": "2026-05-17T16:37:55.810Z"
     },
-    "opencode-ensemble": {
-      "source": "hueyexe/opencode-ensemble",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/hueyexe/opencode-ensemble.git",
-      "skillPath": "skills/opencode-ensemble/SKILL.md",
-      "skillFolderHash": "8ae54a94250fc405f572f92b65747e949be7de81",
-      "installedAt": "2026-07-04T16:02:31.965Z",
-      "updatedAt": "2026-07-04T16:02:31.965Z"
-    },
     "visualize": {
       "source": "careerhackeralex/visualize",
       "sourceType": "github",
@@ -141,9 +123,9 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/ayghri/i-have-adhd.git",
       "skillPath": "skills/i-have-adhd/SKILL.md",
-      "skillFolderHash": "759f1e56d0d2fdd3819d2a53b81e72767c08d914",
+      "skillFolderHash": "e7eccf21fb5f410ad08e5ae2c04838b21530f0ba",
       "installedAt": "2026-08-06T16:23:24.925Z",
-      "updatedAt": "2026-11-24T06:28:08.394Z"
+      "updatedAt": "2026-12-30T17:32:42.431Z"
     },
     "revealjs-skill": {
       "source": "podo/design-agent-skills",
@@ -159,10 +141,9 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/productivity/handoff/SKILL.md",
-      "skillFolderHash": "ce24892bd2d4b9e7fd5ac9b95c03175e18bef388",
-      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "44fecd2acde867438e5373f50921487af6313a83",
       "installedAt": "2026-10-08T15:02:47.573Z",
-      "updatedAt": "2026-10-08T15:02:47.573Z"
+      "updatedAt": "2026-12-30T17:32:45.296Z"
     },
     "architecting-solutions": {
       "source": "bitwarden/ai-plugins",
@@ -187,18 +168,18 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
       "skillPath": "skills/diagram-design/SKILL.md",
-      "skillFolderHash": "c3459c1167a9e09c5e983d255d5a28928b4983d0",
+      "skillFolderHash": "75a3e9499a38c922ef7134d41603b2dba6f91f53",
       "installedAt": "2026-11-03T08:56:37.412Z",
-      "updatedAt": "2026-11-24T06:27:50.080Z"
+      "updatedAt": "2026-12-30T17:32:51.867Z"
     },
     "agent-desktop": {
       "source": "vercel-labs/agent-desktop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
       "skillPath": "skills/agent-desktop/SKILL.md",
-      "skillFolderHash": "2b8dc2b7d5927a1e21713db09683e1ca3e87f2bc",
+      "skillFolderHash": "526fcb2e5e6d7f4a4c3167b0d1b0b36eb87a7f37",
       "installedAt": "2026-11-08T15:05:07.015Z",
-      "updatedAt": "2026-11-24T06:27:23.752Z"
+      "updatedAt": "2026-12-30T17:32:55.274Z"
     },
     "dont-make-me-think": {
       "source": "davesheffer/dont-make-me-think-skill",
@@ -214,18 +195,18 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/content-designer/ux-writing-skill.git",
       "skillPath": "SKILL.md",
-      "skillFolderHash": "98cacde4ba2dd10ed28df43a8d53eef1e321c539",
+      "skillFolderHash": "5b7e3a6f00683cdce984ec346204ff511e637630",
       "installedAt": "2026-11-18T09:37:19.551Z",
-      "updatedAt": "2026-11-18T09:37:19.551Z"
+      "updatedAt": "2026-12-30T17:33:00.163Z"
     },
     "better-layout": {
       "source": "jakubkrehel/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/jakubkrehel/skills.git",
       "skillPath": "skills/better-layout/SKILL.md",
-      "skillFolderHash": "64e4a3435623fc682c9c80e005dba3d1ffd87654",
+      "skillFolderHash": "314f8df3cd9449d8fd883cfb8416d379e52ca957",
       "installedAt": "2026-11-20T02:38:37.139Z",
-      "updatedAt": "2026-11-20T02:38:37.139Z"
+      "updatedAt": "2026-12-30T17:33:02.582Z"
     },
     "inference-optimisation": {
       "source": "sybil-solutions/inference-optimisation-skill",
@@ -241,9 +222,9 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/riffingonsoftware/agent-skills.git",
       "skillPath": "skills/no-comments/SKILL.md",
-      "skillFolderHash": "967ac04e155df86c90e94de9c46ed878f49c0df1",
+      "skillFolderHash": "16b3e9870cc39f9f60f013ab3b81bacbb3d1f444",
       "installedAt": "2026-11-24T13:32:17.539Z",
-      "updatedAt": "2026-11-24T13:32:17.539Z"
+      "updatedAt": "2026-12-30T17:33:06.304Z"
     },
     "surgical-patch": {
       "source": "juliusbrussee/caveman",
@@ -268,54 +249,54 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/testdino-hq/playwright-skill.git",
       "skillPath": "ci/SKILL.md",
-      "skillFolderHash": "141d48ac55ae827e4ea8c38117dd1de47afec2c8",
+      "skillFolderHash": "a27a45eba0be01ed5ae3905bc8aa1c11277f126a",
       "installedAt": "2026-11-26T12:34:14.645Z",
-      "updatedAt": "2026-11-26T12:34:14.645Z"
+      "updatedAt": "2026-12-30T17:33:09.784Z"
     },
     "playwright-cli": {
       "source": "testdino-hq/playwright-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/testdino-hq/playwright-skill.git",
       "skillPath": "playwright-cli/SKILL.md",
-      "skillFolderHash": "f090e7f2a50d52cb00eaddad09fb2ed914badcb5",
+      "skillFolderHash": "ccd952eaa18df05032490747d6a5ab3d8eeb610b",
       "installedAt": "2026-11-26T12:34:14.647Z",
-      "updatedAt": "2026-11-26T12:34:14.647Z"
+      "updatedAt": "2026-12-30T17:33:14.507Z"
     },
     "playwright-core": {
       "source": "testdino-hq/playwright-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/testdino-hq/playwright-skill.git",
       "skillPath": "core/SKILL.md",
-      "skillFolderHash": "f8310c6ae2da9cb0cef530a715ce1231e386dee1",
+      "skillFolderHash": "0f514168674a0713dde47ecf6b0e74e5f0632129",
       "installedAt": "2026-11-26T12:34:14.648Z",
-      "updatedAt": "2026-11-26T12:34:14.648Z"
+      "updatedAt": "2026-12-30T17:33:17.632Z"
     },
     "playwright-frontend": {
       "source": "testdino-hq/playwright-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/testdino-hq/playwright-skill.git",
       "skillPath": "frontend/SKILL.md",
-      "skillFolderHash": "3e90eb07a208b6feaf1ee5974eec45006ae0324e",
+      "skillFolderHash": "711feebfc3f0144fd203802e87adec1297f47d29",
       "installedAt": "2026-11-26T12:34:14.649Z",
-      "updatedAt": "2026-11-26T12:34:14.649Z"
+      "updatedAt": "2026-12-30T17:33:20.394Z"
     },
     "playwright-migration": {
       "source": "testdino-hq/playwright-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/testdino-hq/playwright-skill.git",
       "skillPath": "migration/SKILL.md",
-      "skillFolderHash": "443da45c78aa901ed97d23bd3bf44baf4ca77a23",
+      "skillFolderHash": "e984ac96da00cf421e7b752d925f2e774629fe9e",
       "installedAt": "2026-11-26T12:34:14.650Z",
-      "updatedAt": "2026-11-26T12:34:14.650Z"
+      "updatedAt": "2026-12-30T17:33:23.481Z"
     },
     "playwright-pom": {
       "source": "testdino-hq/playwright-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/testdino-hq/playwright-skill.git",
       "skillPath": "pom/SKILL.md",
-      "skillFolderHash": "d09b6a981bbf4983192b73f417c7a2951aa42a52",
+      "skillFolderHash": "9b95a1359155e0aa8c7718d365b7d2bd2d001bcb",
       "installedAt": "2026-11-26T12:34:14.651Z",
-      "updatedAt": "2026-11-26T12:34:14.651Z"
+      "updatedAt": "2026-12-30T17:33:27.659Z"
     },
     "playwright-qa": {
       "source": "testdino-hq/playwright-skill",
@@ -376,9 +357,9 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/tech-leads-club/agent-skills.git",
       "skillPath": "packages/skills-catalog/skills/(architecture)/coupling-analysis/SKILL.md",
-      "skillFolderHash": "2c7be5c52199af0fe5771e47a6c135e185fcce9c",
+      "skillFolderHash": "21e8bec63a3543dc9429dbafddf8d9f40de27159",
       "installedAt": "2026-12-16T08:49:20.478Z",
-      "updatedAt": "2026-12-16T08:49:20.478Z"
+      "updatedAt": "2026-12-30T17:33:32.864Z"
     },
     "boy-scout-rule": {
       "source": "JordanCoin/codingskills",
@@ -475,18 +456,18 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/nodeto/readable-code.git",
       "skillPath": "readable-code/SKILL.md",
-      "skillFolderHash": "3bc6413be2091828fc56e637a69e9c189ab77d5b",
+      "skillFolderHash": "e32bcba4c2f645cc0dab1d88610662dee9009aad",
       "installedAt": "2026-12-17T17:00:28.506Z",
-      "updatedAt": "2026-12-17T17:00:28.506Z"
+      "updatedAt": "2026-12-30T17:33:36.388Z"
     },
     "ui-ux-pro-max": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "skillFolderHash": "68f00fb38023925e2797d637fe17a168fe2baf22",
+      "skillFolderHash": "147717ae16b39ba2c3d8ccd84310604b125769ae",
       "installedAt": "2026-12-27T17:08:24.858Z",
-      "updatedAt": "2026-12-27T17:08:24.858Z"
+      "updatedAt": "2026-12-30T17:33:44.460Z"
     },
     "frontend-design": {
       "source": "anthropics/skills",
