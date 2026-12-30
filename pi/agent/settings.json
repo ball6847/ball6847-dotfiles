@@ -63,11 +63,14 @@
       ]
     },
     "npm:@quintinshaw/pi-dynamic-workflows",
-    "npm:@williamcr01/pi-subagents"
+    "npm:@williamcr01/pi-subagents",
+    "npm:@richardgill/pi-preset"
   ],
   "quietStartup": true,
   "shellCommandPrefix": "[ -f \"$HOME/.lzshrc\" ] && source \"$HOME/.lzshrc\"",
-  "skills": ["!**/.agents/skills/**"],
+  "skills": [
+    "!**/.agents/skills/**"
+  ],
   "clearOnStart": true,
   "hideThinkingBlock": false,
   "enabledModels": [
@@ -99,11 +102,22 @@
   },
   "radiusIntroShown": true,
   "piWeb": {
-    "ignoreCwdPatterns": ["^/tmp/openbot-profile-[A-Za-z0-9]{6}$"],
-    "disabledTools": ["ask_vibe"],
-    "disabledExtensions": ["pi-subagents", "workflow"]
+    "ignoreCwdPatterns": [
+      "^/tmp/openbot-profile-[A-Za-z0-9]{6}$"
+    ],
+    "disabledTools": [
+      "ask_vibe"
+    ],
+    "disabledExtensions": [
+      "pi-subagents",
+      "workflow"
+    ]
   },
-  "defaultTools": ["+grep", "+find", "+ls"],
+  "defaultTools": [
+    "+grep",
+    "+find",
+    "+ls"
+  ],
   "notices": {
     "cacheMisses": true,
     "compactionCosts": true

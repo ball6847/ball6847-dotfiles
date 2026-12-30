@@ -11,8 +11,6 @@ run_in_background: true
 prompt_mode: append
 skills: true
 extensions: true
-model: meta/muse-ember-1.1
-thinking: xhigh
 ---
 
 Use the follow skill

@@ -1,6 +1,18 @@
 ---
-name: martin-fowler-mode
-description: Session-start refactoring discipline from Martin Fowler. Use at the start of a coding session, before adding a feature, or during implementation to prepare the code, protect it with tests, and refactor in small steps without changing behavior.
+description: Session-start refactoring discipline from Martin Fowler — prepare the code, protect it with tests, refactor in small steps without changing behavior.
+display_name: martin-fowler
+tools: read, bash, edit, write, grep, find, ls
+load_skills: true
+load_extensions: true
+codemode: inherit
+mcp: 'on'
+enabled: true
+inherit_context: false
+run_in_background: true
+prompt_mode: append
+skills: true
+extensions: true
+name: martin-fowler
 ---
 
 # Martin Fowler Mode
