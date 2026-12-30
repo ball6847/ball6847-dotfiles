@@ -20,7 +20,13 @@
     },
     "npm:pi-cache-optimizer",
     "npm:pi-exit-command",
-    "npm:pi-meta-oauth",
+    {
+      "source": "npm:pi-meta-oauth",
+      "extensions": [],
+      "skills": [],
+      "prompts": [],
+      "themes": []
+    },
     "https://github.com/monotykamary/pi-double-esc@main",
     "npm:pi-prefix-cache-compaction",
     "npm:pi-provider-qoder",
@@ -65,29 +71,20 @@
   "clearOnStart": true,
   "hideThinkingBlock": false,
   "enabledModels": [
-    "qoder/Qwen3.8-Flash",
-    "meta/muse-ember-1.0",
-    "meta/muse-wonder-full-1.0-contributor",
-    "meta/muse-wonder-full-1.0",
-    "meta/muse-wonder-1.0-contributor",
-    "meta/muse-wonder-1.0",
-    "meta/muse-spark-1.3-contributor",
-    "meta/muse-spark-1.3",
     "stepfun/step-5",
-    "qoder/MiniMax-M4",
-    "strata/*",
-    "meta/muse-ember-1.1",
-    "qoder/DeepSeek-Flash",
+    "stepfun/deepseek-v4.1-flash",
+    "router-plus/deepseek/deepseek-v4.1-flash-1214",
+    "longcat/*",
     "voracompute/*",
+    "lemonade/*",
+    "qoder/Qwen3.8-Flash",
+    "qoder/MiniMax-M4",
+    "qoder/DeepSeek-Flash",
+    "qoder/Efficient",
     "mistral-bridge/mistral-5-0-flash",
     "mistral-bridge/mistral-5-0-nano",
-    "lemonade/*",
-    "qoder/Efficient",
     "mistral/mistral-5-nano",
-    "mistral/mistral-5-flash",
-    "stepfun/deepseek-v4.1-flash",
-    "vastai-nemochonk/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_XXS",
-    "router-plus/deepseek/deepseek-v4.1-flash-1214"
+    "mistral/mistral-5-flash"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
@@ -106,5 +103,9 @@
     "disabledTools": ["ask_vibe"],
     "disabledExtensions": ["pi-subagents", "workflow"]
   },
-  "defaultTools": ["+grep", "+find", "+ls"]
+  "defaultTools": ["+grep", "+find", "+ls"],
+  "notices": {
+    "cacheMisses": true,
+    "compactionCosts": true
+  }
 }
