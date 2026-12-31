@@ -121,5 +121,6 @@
   "notices": {
     "cacheMisses": true,
     "compactionCosts": true
-  }
+  },
+  "deviceId": "aa9d6a9c-8b8e-4af5-ba1e-17bbdcea4ed2"
 }
