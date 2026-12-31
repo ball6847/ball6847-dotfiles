@@ -20,7 +20,7 @@
       "name": "Vora Compute",
       "api": "openai-completions",
       "baseUrl": "https://api.voracompute.com/v1",
-      "apiKey": "!zsh -c '. ~/.lzshrc; echo $VORA_API_KEY'",
+      "apiKey": "!sh -c '. ~/.lzshrc; echo $VORA_API_KEY'",
       "authHeader": true,
       "compat": {
         "sendSessionAffinityHeaders": true
@@ -74,7 +74,7 @@
       "name": "Agnes AI",
       "api": "openai-completions",
       "baseUrl": "https://apihub.agnes-ai.com/v1",
-      "apiKey": "!zsh -c '. ~/.lzshrc; echo $AGNES_API_KEY'",
+      "apiKey": "!sh -c '. ~/.lzshrc; echo $AGNES_API_KEY'",
       "authHeader": true,
       "headers": {
         "Content-Type": "application/json"
@@ -138,7 +138,7 @@
       "name": "StepFun",
       "baseUrl": "https://api.stepfun.ai/step_plan/v1",
       "api": "openai-completions",
-      "apiKey": "!zsh -c '. ~/.lzshrc; echo $STEPFUN_API_KEY'",
+      "apiKey": "!sh -c '. ~/.lzshrc; echo $STEPFUN_API_KEY'",
       "authHeader": true,
       "headers": {
         "Content-Type": "application/json"
@@ -205,7 +205,7 @@
       "name": "Longcat",
       "baseUrl": "https://api.longcat.ai/openai/v1",
       "api": "openai-completions",
-      "apiKey": "!zsh -c '. ~/.lzshrc; echo $LONGCAT_API_KEY'",
+      "apiKey": "!sh -c '. ~/.lzshrc; echo $LONGCAT_API_KEY'",
       "compat": {
         "sendSessionAffinityHeaders": true,
         "thinkingFormat": "deepseek",
@@ -246,7 +246,7 @@
       "name": "NemoChonk",
       "baseUrl": "https://analog-susan-cosmetics-norm.trycloudflare.com/v1",
       "api": "openai-completions",
-      "apiKey": "!zsh -c '. ~/.lzshrc; echo $LLAMA_API_KEY'",
+      "apiKey": "!sh -c '. ~/.lzshrc; echo $LLAMA_API_KEY'",
       "compat": {
         "sendSessionAffinityHeaders": true
       },
@@ -295,7 +295,7 @@
     },
     "inco-ai": {
       "api": "openai-completions",
-      "apiKey": "!zsh -c '. ~/.lzshrc; echo $INCO_API_KEY'",
+      "apiKey": "!sh -c '. ~/.lzshrc; echo $INCO_API_KEY'",
       "baseUrl": "https://api.inco.ai/v1",
       "compat": {
         "sendSessionAffinityHeaders": true
@@ -546,7 +546,7 @@
     "lemonade": {
       "api": "openai-completions",
       "baseUrl": "http://desktop-768jptn:8001/v1",
-      "apiKey": "!zsh -c '. ~/.lzshrc; echo $LLAMA_API_KEY'",
+      "apiKey": "!sh -c '. ~/.lzshrc; echo $LLAMA_API_KEY'",
       "compat": {
         "supportsDeveloperRole": true,
         "supportsReasoningEffort": true,
@@ -621,7 +621,7 @@
     "ant-ling": {
       "api": "openai-completions",
       "baseUrl": "https://api.ant-ling.com/v1",
-      "apiKey": "!zsh -c '. ~/.lzshrc; echo $ANT_API_KEY'",
+      "apiKey": "!sh -c '. ~/.lzshrc; echo $ANT_API_KEY'",
       "models": [
         {
           "id": "Ling-3.2-flash",
@@ -644,7 +644,7 @@
     "strata": {
       "name": "strata",
       "api": "openai-completions",
-      "apiKey": "!zsh -c '. ~/.lzshrc; echo $LLAMA_API_KEY'",
+      "apiKey": "!sh -c '. ~/.lzshrc; echo $LLAMA_API_KEY'",
       "baseUrl": "http://desktop-768jptn:8080/v1",
       "compat": {
         "sendSessionAffinityHeaders": true
@@ -732,7 +732,7 @@
       "name": "RouterPlus",
       "api": "openai-completions",
       "baseUrl": "https://api.routerplus.com/v1",
-      "apiKey": "!zsh -c '. ~/.lzshrc; echo $ROUTERPLUS_API_KEY'",
+      "apiKey": "!sh -c '. ~/.lzshrc; echo $ROUTERPLUS_API_KEY'",
       "models": [
         {
           "id": "deepseek/deepseek-v4.1-flash-1214",
