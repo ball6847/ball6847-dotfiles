@@ -1,7 +1,7 @@
 {
   "lastChangelogVersion": "1.12.0",
-  "defaultProvider": "stepfun",
-  "defaultModel": "deepseek-v4.1-flash",
+  "defaultProvider": "longcat",
+  "defaultModel": "LongCat-2.6-Flash-Preview",
   "theme": "slop",
   "defaultThinkingLevel": "high",
   "thinkingBudgets": {
@@ -63,7 +63,8 @@
     },
     "npm:@quintinshaw/pi-dynamic-workflows",
     "npm:@williamcr01/pi-subagents",
-    "npm:@richardgill/pi-preset"
+    "npm:@richardgill/pi-preset",
+    "npm:context-mode"
   ],
   "quietStartup": true,
   "shellCommandPrefix": "[ -f \"$HOME/.lzshrc\" ] && source \"$HOME/.lzshrc\"",
@@ -105,8 +106,7 @@
       "ask_vibe"
     ],
     "disabledExtensions": [
-      "pi-subagents",
-      "workflow"
+      "pi-subagents"
     ]
   },
   "defaultTools": [
