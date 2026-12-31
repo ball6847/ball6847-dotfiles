@@ -39,7 +39,6 @@
         "!skills/unslop/**"
       ]
     },
-    "npm:@anierbeck/pi-mistral-bridge",
     {
       "source": "git:github.com/ball6847/pikit@patch",
       "extensions": [
@@ -84,8 +83,6 @@
     "qoder/MiniMax-M4",
     "qoder/DeepSeek-Flash",
     "qoder/Efficient",
-    "mistral-bridge/mistral-5-0-flash",
-    "mistral-bridge/mistral-5-0-nano",
     "mistral/mistral-5-nano",
     "mistral/mistral-5-flash"
   ],
@@ -97,8 +94,7 @@
     "{\"source\":\"npm:pi-loop-mode\",\"scope\":\"user\"}": "2.5.4",
     "{\"source\":\"npm:pi-prefix-cache-compaction\",\"scope\":\"user\"}": "0.6.1",
     "{\"source\":\"npm:@aliou/pi-synthetic\",\"scope\":\"user\"}": "0.31.0",
-    "{\"source\":\"npm:pi-cache-optimizer\",\"scope\":\"user\"}": "2.10.14",
-    "{\"source\":\"npm:@anierbeck/pi-mistral-bridge\",\"scope\":\"user\"}": "0.6.0"
+    "{\"source\":\"npm:pi-cache-optimizer\",\"scope\":\"user\"}": "2.10.14"
   },
   "radiusIntroShown": true,
   "piWeb": {
