@@ -1,0 +1,10 @@
+#!/bin/sh
+# pi-mistral-bridge spawns vibe-acp with every VIBE_* var stripped
+# (sanitizeInheritedEnv), so Vibe's own auth lookup falls back to the OS
+# keyring and reports "Sign in to Mistral to continue" when the tokens live
+# in the file store. Re-export the store the tokens actually live in.
+export VIBE_TOKEN_STORE=file
+
+target=$(command -v vibe-acp) || target="$HOME/.local/bin/vibe-acp"
+[ -x "$target" ] || { echo "vibe-acp-file-tokens: vibe-acp not found on PATH" >&2; exit 127; }
+exec "$target" "$@"
