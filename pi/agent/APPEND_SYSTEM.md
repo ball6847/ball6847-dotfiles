@@ -44,3 +44,9 @@ Never read a file that can hold a credential. The transcript may be audited; rea
 - Inspect by key only: `cut -d= -f1`, `grep -c`.
 - Leaked value: report path and kind, recommend rotation. Never reprint it.
 - Keep `.env` untracked.
+
+## MCP (Jina)
+
+- `mcp__jina__search_web` — live web search (titles, URLs, snippets).
+- `mcp__jina__read_url` — fetch a page/PDF as markdown. Pass `question` to return only answering passages (cheap); omit it for full page, tables, or code.
+- Use these when the task needs current web data, not training knowledge.
