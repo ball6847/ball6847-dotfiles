@@ -666,7 +666,14 @@
             "high": "high",
             "xhigh": "xhigh",
             "max": null
-          }
+          },
+          "samplingParams": {
+            "temperature": 0.6,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0
+          },
+          "maxTokens": 16384
         },
         {
           "id": "glimmer-gsq-rco-iq3_s",
