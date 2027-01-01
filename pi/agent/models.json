@@ -622,6 +622,14 @@
       "api": "openai-completions",
       "baseUrl": "https://api.ant-ling.com/v1",
       "apiKey": "!sh -c '. ~/.lzshrc; echo $ANT_API_KEY'",
+      "compat": {
+        "supportsStore": false,
+        "supportsReasoningEffort": false,
+        "maxTokensField": "max_tokens",
+        "thinkingFormat": "deepseek",
+        "supportsStrictMode": true,
+        "supportsLongCacheRetention": false
+      },
       "models": [
         {
           "id": "Ling-3.2-flash",
@@ -630,13 +638,54 @@
             "text",
             "image"
           ],
-          "contextWindow": 1048576,
+          "contextWindow": 1000000,
+          "maxTokens": 32768,
           "thinkingLevelMap": {
             "off": "off",
-            "low": "low",
-            "medium": "medium",
+            "minimal": null,
+            "low": null,
+            "medium": null,
             "high": "high",
-            "xhigh": "xhigh"
+            "xhigh": null,
+            "max": null
+          }
+        },
+        {
+          "id": "Ling-3.2-air",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1000000,
+          "maxTokens": 262144,
+          "thinkingLevelMap": {
+            "off": "off",
+            "minimal": null,
+            "low": null,
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": null
+          }
+        },
+        {
+          "id": "Ling-3.3-flash",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1000000,
+          "maxTokens": 32768,
+          "thinkingLevelMap": {
+            "off": "off",
+            "minimal": null,
+            "low": null,
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": null
           }
         }
       ]

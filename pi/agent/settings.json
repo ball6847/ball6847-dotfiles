@@ -88,7 +88,10 @@
     "mistral/mistral-5-nano",
     "mistral/mistral-5-flash",
     "mistral-bridge/mistral-5-0-flash",
-    "mistral-bridge/mistral-5-0-nano"
+    "mistral-bridge/mistral-5-0-nano",
+    "ant-ling/Ling-3.2-flash",
+    "ant-ling/Ling-3.2-air",
+    "ant-ling/Ling-3.3-flash"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/ball6847/pi-diff@main\",\"scope\":\"user\"}": "0.8.0",
