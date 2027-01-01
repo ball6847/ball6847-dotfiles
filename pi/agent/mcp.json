@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "excalidraw": {
+      "url": "https://api.excalidraw.com/api/v1/mcp",
+      "oauth": {
+        "scope": "mcp:drawing offline_access"
+      }
+    },
+    "jina": {
+      "url": "https://mcp.jina.ai/v1",
+      "headers": {
+        "Authorization": "Bearer ${JINA_API_KEY}"
+      },
+      "description": "Jina AI web search, URL reading, PDF extraction and deep research"
+    }
+  }
+}

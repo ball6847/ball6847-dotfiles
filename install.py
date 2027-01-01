@@ -580,6 +580,7 @@ def default_specs() -> list:
         "config/kitty/kitty.conf",
         "pi/agent/settings.json",
         "pi/agent/models.json",
+        "pi/agent/mcp.json",
         "pi/agent/configs",
         "pi/agent/agents",
         "pi/agent/extensions",
