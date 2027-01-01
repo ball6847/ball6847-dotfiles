@@ -190,4 +190,5 @@ mklink /J linkname targetpath
 
 ## See Also
 
+- `vibe-on-windows.md` - Fixing vibe CLI startup crashes caused by broken skill symlinks
 - `windows-reserved-device-names.md` - Related Windows filesystem issues
