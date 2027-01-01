@@ -29,7 +29,7 @@ the config itself on Windows, Linux and macOS.
 ## Why no penalties (the loop)
 
 Symptom: up to 256 tok/s, zero progress, never terminates. Turning thinking **off** did not help,
-which is the clue — thinking was never the cause.
+which is the clue. Thinking was never the cause.
 
 The client was sending:
 
@@ -48,7 +48,7 @@ Hmm — I should output clean code only. Let's finalize properly
 ```
 
 Each restart is highly predictable, so the MTP drafter accepts ~95% of tokens. That reads as
-speed. It is not speed — it is a loop.
+speed. It is not speed. It is a loop.
 
 Same task, three configs:
 
@@ -58,7 +58,7 @@ Same task, three configs:
 | model card (temp 1.0, p 0.95, k 20) | correct, no input mutation | 142 |
 | **temp 0.6 + card, no penalties** | **correct, no input mutation** | **159–171** |
 
-The model's own thinking card is `{"temperature": 1.0, "top_p": 0.95, "top_k": 20}` — **no
+The model's own thinking card is `{"temperature": 1.0, "top_p": 0.95, "top_k": 20}`. It has **no
 penalties at all**. It relies on temperature and entropy. Strata's `instruct` card does carry
 `presence_penalty: 1.5`, but that is the non-thinking chat path.
 
@@ -97,7 +97,7 @@ strata install -- --family qwen4-35b-a3b --model Compact \
   (`Compact.gguf` + `pack/`) and writes `profile.bin`.
 
 If `strata models list` later reports `missing_or_invalid`, that is the **run config**, not the
-weights: `strata scan <model dir>` will say "ready to start". Re-run this step — it rewrites the
+weights: `strata scan <model dir>` will say "ready to start". Re-run this step. It rewrites the
 config and regenerates `profile.bin`.
 
 ### 3. Apply the tuning
@@ -128,7 +128,7 @@ setx LLAMA_API_KEY "<your key>"
 
 New terminal afterwards. Strata fails closed: if `LLAMA_API_KEY` is unset or empty the server
 **refuses to start** rather than running unauthenticated. Never put `api_key` in a run config or
-a launch profile — that is what leaks. The script removes a literal `api_key` if it finds one and
+a launch profile. That is what leaks. The script removes a literal `api_key` if it finds one and
 warns you.
 
 ### 5. Firewall (LAN only)
@@ -182,12 +182,12 @@ config applies:
 }
 ```
 
-A request's own sampling **always wins** over the run config — the server only fills gaps. So a
+A request's own sampling **always wins** over the run config. The server only fills gaps. So a
 client that sends `temperature: 0` or `presence_penalty: 1.2` overrides the tuning entirely.
 
 Gotchas that bite:
 
-- `top_k` must be a JSON **integer** — `20.0` is a **400**, `20` is fine. Valid range 1..64.
+- `top_k` must be a JSON **integer**. `20.0` is a **400**. `20` is fine. Valid range 1..64.
 - `temperature` must be a number, not the string `"0.6"`.
 - `temperature: 0` means greedy. That is the highest-loop-risk setting there is.
 
@@ -210,7 +210,7 @@ Context headroom on 20 GB:
 | 100K | 3.81 GiB | 6443 MiB |
 | **150K** (current) | **5.72 GiB** | **4524 MiB** |
 | 200K (practical max) | 7.81 GiB | ~2600 MiB |
-| 220K+ | — | below the 2560 MiB reserve |
+| 220K+ | none | below the 2560 MiB reserve |
 
 Past 200K, `--kv-resident 32768` caps VRAM-resident KV and spills the rest to pinned RAM. That
 works here because Qwen4 has a sparse lightning indexer, so cold pages are not read every step.
@@ -229,6 +229,6 @@ worthless.
 3. **No literal `api_key` in a config or a launch profile.** Use `api_key_env`.
 4. **Do not test looping with a prompt that demands repetition.** That measures compliance, not
    looping, and it produces confident, wrong conclusions.
-5. **`host` comes from the run config** — the run script passes no `--host`.
+5. **`host` comes from the run config.** The run script passes no `--host`.
 6. Strata's `cfg_paths.py` auto-repairs stale **component** paths after an update, but not a
    missing model `profile.bin`. That one needs the setup step re-run.

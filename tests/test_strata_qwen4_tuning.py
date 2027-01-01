@@ -1,10 +1,9 @@
-"""Tests for bin/strata-qwen4-tuning.py: the tuning applied, and that it is idempotent.
-
-The script's name has hyphens so it cannot be imported normally; load it by path.
-"""
+import contextlib
 import importlib.util
+import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -90,6 +89,18 @@ class PlanAndApplyTest(unittest.TestCase):
         for forbidden in ("presence_penalty", "frequency_penalty", "repetition_penalty"):
             self.assertNotIn(forbidden, cfg["sampling"])
 
+    def test_verify_never_prints_secret_values(self):
+        cfg = fresh()
+        tuning.apply(cfg, 150000)
+        secrets = {"api_keys": "sk_live_apikeys", "telemetry_read_key": "tel_live"}
+        cfg.update(secrets)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = tuning.verify_config(cfg, Path("cfg.json"), 150000)
+        self.assertEqual(code, 1)
+        for value in secrets.values():
+            self.assertNotIn(value, output.getvalue())
+
 
 class DiscoveryTest(unittest.TestCase):
     def setUp(self):
@@ -124,8 +135,6 @@ class DiscoveryTest(unittest.TestCase):
 
 
 class FreshInstallSimulationTest(unittest.TestCase):
-    """End to end through the CLI: a brand-new install's config becomes tuned, then stays tuned."""
-
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -133,7 +142,6 @@ class FreshInstallSimulationTest(unittest.TestCase):
         self.cfg.write_text(json.dumps(fresh(), indent=1), encoding="utf-8")
 
     def run_cli(self, *args):
-        import subprocess
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
         return subprocess.run(
             [sys.executable, str(SCRIPT), "--config", str(self.cfg), *args],
